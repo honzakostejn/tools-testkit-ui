@@ -36,6 +36,12 @@
         /// </summary>
         public Dictionary<string, object> AdditionalCapabilities { get; set; }
 
+        /// <summary>
+        /// Gets or sets the headers the browser adds to the requests whose URL starts with the configured prefix, through
+        /// WebDriver BiDi request interception.
+        /// </summary>
+        public List<RequestHeaderConfiguration> RequestHeaders { get; set; } = new List<RequestHeaderConfiguration>();
+
         /// <inheritdoc/>
         public object Clone()
         {
@@ -51,6 +57,11 @@
             {
                 options.AddArgument($"--user-data-dir={this.ProfileDirectory}");
                 options.AddArgument("--disable-search-engine-choice-screen");
+            }
+
+            if (this.RequestHeaders?.Count > 0)
+            {
+                options.UseWebSocketUrl = true;
             }
 
             // Keeps the console's messages, which are saved with the screenshot of a failed scenario.

@@ -43,6 +43,21 @@ namespace TALXIS.TestKit.Bindings.Tests
         }
 
         [TestMethod]
+        public void OpensAnAppFromTheAppSwitcher()
+        {
+            PortalTestPage.Run("window.TALXIS.Portal.Context = { isNavbarLoaded: true, isLoading: false };");
+            PortalTestPage.Run(
+                "document.body.insertAdjacentHTML('beforeend', '<div role=\"dialog\"><div class=\"ms-Dialog TALXIS__dialog--app-switcher\">"
+                + "<div class=\"ms-DocumentCard\"><div class=\"ms-DocumentCardTitle\" role=\"button\" title=\"Provoz\" onclick=\"clicks.push(this.title)\">Provoz</div></div>"
+                + "<div class=\"ms-DocumentCard\"><div class=\"ms-DocumentCardTitle\" role=\"button\" title=\"Adresář\" onclick=\"clicks.push(this.title)\">Adresář</div>"
+                + "<div class=\"ms-DocumentCardTitle\" role=\"button\" title=\"Agenda\" onclick=\"clicks.push(this.title)\">Zde naleznete agendu.</div></div>"
+                + "</div></div>');");
+            new PortalNavigationManager(PortalTestPage.Client()).OpenApp("Adresář");
+
+            Assert.AreEqual("Adresář", PortalTestPage.Clicks());
+        }
+
+        [TestMethod]
         public void FindsAnItemByItsLabelOrSubareaId()
         {
             Assert.IsNotNull(PortalNavigationManager.FindSiteMapItem(this.driver, "Requests"));

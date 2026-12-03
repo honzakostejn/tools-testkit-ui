@@ -38,7 +38,7 @@ namespace TALXIS.TestKit.Selectors
         /// <param name="username">The user name.</param>
         /// <param name="password">The password.</param>
         /// <param name="otpToken">The secret key of the one-time codes, when the sign-in asks for one.</param>
-        /// <param name="appName">The app to open when the URL names none by its appid.</param>
+        /// <param name="appName">The title of the app to open when the URL names none by its appid, as the app picker shows it in the language of the user, not its unique name.</param>
         public void LogIn(Uri url, SecureString username, SecureString password, SecureString otpToken, string appName)
         {
             var driver = _xrmApp._client.Browser.Driver;

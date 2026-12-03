@@ -142,8 +142,10 @@ Scenario: A customer can read their invoices
 ```
 
 - `I am logged in as '<alias>'` logs in to the target: the TALXIS Portal at the URL, or the model-driven app that the
-  URL opens (by its `appid`). `I am logged in to the '<app>' app as '<alias>'` and
-  `I am logged in to the portal as '<alias>'` keep logging in to a given kind of app.
+  URL opens (by its `appid`). `I am logged in to the '<app>' app as '<alias>'` also opens the app with that title (as the
+  picker shows it in the user's language, not the unique name): a model-driven app from its app picker, or a portal's app
+  from the app switcher it shows after signing in.
+  `I am logged in to the portal as '<alias>'` keeps logging in to a portal.
 - `I open the '<page>' page from the navigation` opens a navigation item by its label: a portal's navigation item, or a
   subarea of the app's current area.
 - Steps for what only one kind of app has fail on the other with a `NotSupportedException` naming the operation, e.g. a
@@ -340,7 +342,7 @@ The kinds of app each step acts on, worked out from the step bindings (a test ke
 | `Then the grid should contain '(.*)'` | ✓ | – |
 | `When I select the following records from the grid` | ✓ | – |
 | `When I search for '(.*)' in the grid` | ✓ | – |
-| `Given I am logged in to the '(.*)' app as '(.*)'` | ✓ | – |
+| `Given I am logged in to the '(.*)' app as '(.*)'` | ✓ | ✓ |
 | `Given I am logged in as '(.*)'` | ✓ | ✓ |
 | `When I select '([^']+)' in the lookup dialog` | ✓ | – |
 | `When I click Add in the lookup dialog` | ✓ | – |

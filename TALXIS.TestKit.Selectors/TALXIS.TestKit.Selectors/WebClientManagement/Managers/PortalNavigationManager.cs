@@ -26,6 +26,22 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
 
         public WebClient Client { get; }
 
+        /// <summary>
+        /// Opens an app by its title from the app switcher dialog that the portal shows after signing in.
+        /// </summary>
+        internal BrowserCommandResult<bool> OpenApp(string appName)
+        {
+            return Client.Execute(Client.GetNoRetryOptions($"Open Portal App: {appName}"), driver =>
+            {
+                PortalPageManager.ClickWhenUnblocked(
+                    driver,
+                    () => driver.FindElements(PortalAppSwitcherElementsLocators.Tile(appName)).FirstOrDefault(tile => tile.Displayed),
+                    PageLoadTimeout,
+                    $"The '{appName}' app in the app switcher");
+                return PortalPageManager.WaitForReady(driver, PageLoadTimeout, $"The '{appName}' app did not finish loading.");
+            });
+        }
+
         internal BrowserCommandResult<bool> OpenPage(string label)
         {
             return Client.Execute(Client.GetNoRetryOptions($"Open Portal Page: {label}"), driver =>

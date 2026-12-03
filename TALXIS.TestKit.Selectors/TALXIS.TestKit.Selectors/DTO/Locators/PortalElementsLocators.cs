@@ -100,6 +100,11 @@ namespace TALXIS.TestKit.Selectors.DTO.Locators
         internal static By CommandsLoading => By.CssSelector(PortalElements.Css[PortalReference.Grid.CommandsLoading]);
     }
 
+    internal static class PortalAppSwitcherElementsLocators
+    {
+        internal static By Tile(string appName) => By.XPath(PortalElements.Xpath[PortalReference.AppSwitcher.Tile].Replace("[LABEL]", appName.ToXPathLiteral()));
+    }
+
     internal static class PortalLoginElementsLocators
     {
         internal static By B2CSignInName => By.CssSelector(PortalElements.Css[PortalReference.Login.B2CSignInName]);
@@ -107,6 +112,7 @@ namespace TALXIS.TestKit.Selectors.DTO.Locators
         internal static By B2CSignIn => By.CssSelector(PortalElements.Css[PortalReference.Login.B2CSignIn]);
         internal static By B2BEmail => By.CssSelector(PortalElements.Css[PortalReference.Login.B2BEmail]);
         internal static By B2BPassword => By.CssSelector(PortalElements.Css[PortalReference.Login.B2BPassword]);
+        internal static By B2BVerificationCodeOption => By.CssSelector(PortalElements.Css[PortalReference.Login.B2BVerificationCodeOption]);
         internal static By B2BOneTimeCode => By.CssSelector(PortalElements.Css[PortalReference.Login.B2BOneTimeCode]);
         internal static By B2BStaySignedIn => By.CssSelector(PortalElements.Css[PortalReference.Login.B2BStaySignedIn]);
     }

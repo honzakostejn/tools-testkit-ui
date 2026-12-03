@@ -94,6 +94,11 @@ namespace TALXIS.TestKit.Selectors
             public static string CommandsLoading = "Portal_Grid_CommandsLoading";
         }
 
+        public static class AppSwitcher
+        {
+            public static string Tile = "Portal_AppSwitcher_Tile";
+        }
+
         public static class Login
         {
             public static string B2CSignInName = "Portal_Login_B2C_SignInName";
@@ -101,6 +106,7 @@ namespace TALXIS.TestKit.Selectors
             public static string B2CSignIn = "Portal_Login_B2C_SignIn";
             public static string B2BEmail = "Portal_Login_B2B_Email";
             public static string B2BPassword = "Portal_Login_B2B_Password";
+            public static string B2BVerificationCodeOption = "Portal_Login_B2B_VerificationCodeOption";
             public static string B2BOneTimeCode = "Portal_Login_B2B_OneTimeCode";
             public static string B2BStaySignedIn = "Portal_Login_B2B_StaySignedIn";
         }
@@ -186,6 +192,7 @@ namespace TALXIS.TestKit.Selectors
             // Login (the Microsoft Entra ID sign-in page)
             { "Portal_Login_B2B_Email", "input[type='email']" },
             { "Portal_Login_B2B_Password", "input[type='password']" },
+            { "Portal_Login_B2B_VerificationCodeOption", "[data-value='PhoneAppOTP']" },
             { "Portal_Login_B2B_OneTimeCode", "input[name='otc']" },
             { "Portal_Login_B2B_StaySignedIn", "#idSIButton9" },
         };
@@ -200,6 +207,9 @@ namespace TALXIS.TestKit.Selectors
             { "Portal_Form_LookupRemove", ".//button[.//i[@data-icon-name='Cancel']]" },
             { "Portal_Form_LookupSuggestions", "//div[contains(@class, 'TALXIS__tag-picker__suggestions')]//button[@role='option']" },
             { "Portal_Form_OptionSetOption", "//button[contains(@class, 'ms-ComboBox-option') and @title=[LABEL]]" },
+
+            // App switcher: the dialog that lists the apps; an app's tile is a card whose title is the app's name.
+            { "Portal_AppSwitcher_Tile", "//div[contains(@class, 'TALXIS__dialog--app-switcher')]//div[contains(@class, 'ms-DocumentCardTitle') and @role='button' and normalize-space()=[LABEL]]" },
 
             // Dialog
             { "Portal_Dialog_Modal", Modal },

@@ -99,19 +99,15 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             driver.FindElement(PortalLoginElementsLocators.B2CSignIn).Click();
         }
 
-        // The B2B page (Microsoft Entra ID) asks for the email, then the password, then optionally a one-time code and the
-        // "stay signed in" prompt, until the browser is back on the portal.
+        // The B2B page (Microsoft Entra ID) asks for the email, then the password, then optionally a one-time
+        // code (chosen among the verification methods) and the "stay signed in" prompt, until the browser is back on the portal.
         private static void SignInWithB2B(IWebDriver driver, Uri portalUrl, SecureString username, SecureString password, SecureString otpToken)
         {
-            var email = driver.FindElement(PortalLoginElementsLocators.B2BEmail);
-            email.SendKeys(username.ToUnsecureString());
-            email.SendKeys(Keys.Enter);
+            OnFreshElement(() => driver.FindElement(PortalLoginElementsLocators.B2BEmail).SendKeys(username.ToUnsecureString() + Keys.Enter));
 
             new WebDriverWait(driver, LoginTimeout) { Message = "The B2B (Microsoft Entra ID) sign-in page did not ask for the password." }
                 .Until(d => IsReady(d, PortalLoginElementsLocators.B2BPassword));
-            var passwordInput = driver.FindElement(PortalLoginElementsLocators.B2BPassword);
-            passwordInput.SendKeys(password.ToUnsecureString());
-            passwordInput.SendKeys(Keys.Enter);
+            OnFreshElement(() => driver.FindElement(PortalLoginElementsLocators.B2BPassword).SendKeys(password.ToUnsecureString() + Keys.Enter));
 
             var deadline = DateTime.UtcNow + LoginTimeout;
             var codeEntered = false;
@@ -125,14 +121,16 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
                         throw new InvalidOperationException("The sign-in asks for a one-time code, but the user has no 'otptoken' (the secret key of the one-time codes) configured.");
                     }
 
-                    var code = driver.FindElement(PortalLoginElementsLocators.B2BOneTimeCode);
-                    code.SendKeys(LoginManager.GenerateOneTimeCode(key));
-                    code.SendKeys(Keys.Enter);
+                    OnFreshElement(() => driver.FindElement(PortalLoginElementsLocators.B2BOneTimeCode).SendKeys(LoginManager.GenerateOneTimeCode(key) + Keys.Enter));
                     codeEntered = true;
+                }
+                else if (!codeEntered && IsReady(driver, PortalLoginElementsLocators.B2BVerificationCodeOption))
+                {
+                    ClickIfStillShown(driver, PortalLoginElementsLocators.B2BVerificationCodeOption);
                 }
                 else if (IsReady(driver, PortalLoginElementsLocators.B2BStaySignedIn))
                 {
-                    driver.FindElement(PortalLoginElementsLocators.B2BStaySignedIn).Click();
+                    ClickIfStillShown(driver, PortalLoginElementsLocators.B2BStaySignedIn);
                 }
 
                 Thread.Sleep(500);
@@ -145,9 +143,46 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             return text.Length > 300 ? text.Substring(0, 300) : text;
         }
 
+        // The prompt can go away on its own between seeing it and clicking it, and then there is nothing left to click.
+        private static void ClickIfStillShown(IWebDriver driver, By element)
+        {
+            try
+            {
+                driver.FindElement(element).Click();
+            }
+            catch (Exception e) when (e is NoSuchElementException or StaleElementReferenceException)
+            {
+            }
+        }
+
+        // Runs an action on an element it finds itself, again when the page re-renders between finding and using the element.
+        private static void OnFreshElement(Action action)
+        {
+            for (var attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    action();
+                    return;
+                }
+                catch (StaleElementReferenceException) when (attempt < 3)
+                {
+                    Thread.Sleep(300);
+                }
+            }
+        }
+
         private static bool IsReady(IWebDriver driver, By element)
         {
-            return driver.FindElements(element).FirstOrDefault() is { Displayed: true, Enabled: true };
+            try
+            {
+                return driver.FindElements(element).FirstOrDefault() is { Displayed: true, Enabled: true };
+            }
+            catch (StaleElementReferenceException)
+            {
+                // The sign-in page re-rendered between finding the element and reading it: not ready yet.
+                return false;
+            }
         }
     }
 }

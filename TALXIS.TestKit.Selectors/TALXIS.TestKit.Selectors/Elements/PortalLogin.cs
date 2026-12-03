@@ -12,10 +12,12 @@ namespace TALXIS.TestKit.Selectors
     public class PortalLogin : Element, ILogin
     {
         private readonly PortalLoginManager _loginManager;
+        private readonly PortalNavigationManager _navigationManager;
 
         public PortalLogin(WebClient client) : base()
         {
             _loginManager = new PortalLoginManager(client);
+            _navigationManager = new PortalNavigationManager(client);
         }
 
         /// <inheritdoc/>
@@ -23,6 +25,14 @@ namespace TALXIS.TestKit.Selectors
         public void LogIn(Uri url, SecureString username, SecureString password, SecureString otpToken = null)
         {
             _loginManager.LogIn(url, username, password, otpToken);
+        }
+
+        /// <inheritdoc/>
+        /// <remarks>The portal offers the apps in the app switcher it shows after signing in.</remarks>
+        public void LogIn(Uri url, SecureString username, SecureString password, SecureString otpToken, string appName)
+        {
+            _loginManager.LogIn(url, username, password, otpToken);
+            _navigationManager.OpenApp(appName);
         }
     }
 }

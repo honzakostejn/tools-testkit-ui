@@ -96,9 +96,13 @@ namespace TALXIS.TestKit.Selectors
 
         public static class Login
         {
-            public static string SignInName = "Portal_Login_SignInName";
-            public static string Password = "Portal_Login_Password";
-            public static string SignIn = "Portal_Login_SignIn";
+            public static string B2CSignInName = "Portal_Login_B2C_SignInName";
+            public static string B2CPassword = "Portal_Login_B2C_Password";
+            public static string B2CSignIn = "Portal_Login_B2C_SignIn";
+            public static string B2BEmail = "Portal_Login_B2B_Email";
+            public static string B2BPassword = "Portal_Login_B2B_Password";
+            public static string B2BOneTimeCode = "Portal_Login_B2B_OneTimeCode";
+            public static string B2BStaySignedIn = "Portal_Login_B2B_StaySignedIn";
         }
     }
 
@@ -175,9 +179,15 @@ namespace TALXIS.TestKit.Selectors
             { "Portal_Grid_CommandsLoading", ".ms-Shimmer-container" },
 
             // Login (the Azure AD B2C local-account sign-in page)
-            { "Portal_Login_SignInName", "#signInName" },
-            { "Portal_Login_Password", "#password" },
-            { "Portal_Login_SignIn", "#next" },
+            { "Portal_Login_B2C_SignInName", "#signInName" },
+            { "Portal_Login_B2C_Password", "#password" },
+            { "Portal_Login_B2C_SignIn", "#next" },
+
+            // Login (the Microsoft Entra ID sign-in page)
+            { "Portal_Login_B2B_Email", "input[type='email']" },
+            { "Portal_Login_B2B_Password", "input[type='password']" },
+            { "Portal_Login_B2B_OneTimeCode", "input[name='otc']" },
+            { "Portal_Login_B2B_StaySignedIn", "#idSIButton9" },
         };
 
         public static Dictionary<string, string> Xpath = new Dictionary<string, string>()

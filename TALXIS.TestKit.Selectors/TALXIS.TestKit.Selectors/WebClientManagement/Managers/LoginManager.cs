@@ -124,7 +124,7 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             input.Submit();
         }
 
-        private static string GenerateOneTimeCode(string key)
+        internal static string GenerateOneTimeCode(string key)
         {
             // credits:
             // https://dev.to/j_sakamoto/selenium-testing---how-to-sign-in-to-two-factor-authentication-2joi

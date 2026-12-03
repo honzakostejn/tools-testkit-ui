@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Security;
+using System.Threading;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using TALXIS.TestKit.Selectors.Browser;
@@ -9,9 +10,10 @@ using TALXIS.TestKit.Selectors.DTO.Locators;
 namespace TALXIS.TestKit.Selectors.WebClientManagement
 {
     /// <summary>
-    /// Signs in to a TALXIS Portal that authenticates through an Azure AD B2C local-account sign-in page: fills in the B2C
-    /// form, waits for the redirect back to the portal and then for the portal to finish loading. The model-driven app login
-    /// (<see cref="LoginManager"/>) does not apply: it expects Entra ID and the app picker.
+    /// Signs in to a TALXIS Portal that authenticates through a B2C sign-in page (Azure AD B2C) or a B2B
+    /// sign-in page (Microsoft Entra ID): fills in the form, waits for the redirect back to the portal and then for the
+    /// portal to finish loading. The model-driven app login (<see cref="LoginManager"/>) does not apply: it expects the
+    /// app picker.
     /// </summary>
     public class PortalLoginManager
     {
@@ -25,14 +27,14 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
 
         public WebClient Client { get; }
 
-        internal BrowserCommandResult<bool> LogIn(Uri portalUrl, SecureString username, SecureString password)
+        internal BrowserCommandResult<bool> LogIn(Uri portalUrl, SecureString username, SecureString password, SecureString otpToken = null)
         {
             if (username == null || username.Length == 0 || password == null || password.Length == 0)
                 throw new ArgumentException("Signing in to a TALXIS Portal needs a username and a password. Set them in user secrets or environment variables.");
 
             return Client.Execute(Client.GetNoRetryOptions("Portal Login"), driver =>
             {
-                for (var attempt = 1; !TrySignIn(driver, portalUrl, username, password); attempt++)
+                for (var attempt = 1; !TrySignIn(driver, portalUrl, username, password, otpToken); attempt++)
                 {
                     var shown = PageText(driver);
                     if (attempt == SignInAttempts)
@@ -47,19 +49,24 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             });
         }
 
-        // Signs in on the B2C page the portal redirects to and returns whether the browser came back to the portal.
-        private static bool TrySignIn(IWebDriver driver, Uri portalUrl, SecureString username, SecureString password)
+        // Signs in on the page the portal redirects to and returns whether the browser came back to the portal.
+        private static bool TrySignIn(IWebDriver driver, Uri portalUrl, SecureString username, SecureString password, SecureString otpToken)
         {
             driver.Navigate().GoToUrl(portalUrl);
 
-            // The portal redirects to the B2C sign-in page once its MSAL client has loaded. The page renders its form before
+            // The portal redirects to the sign-in page once its MSAL client has loaded. The B2C page renders its form before
             // its scripts are ready: typing or clicking before then is refused or does not submit the form.
-            var wait = new WebDriverWait(driver, LoginTimeout) { Message = "The Azure AD B2C sign-in page was not displayed. Is the browser already signed in?" };
-            wait.Until(d => IsReady(d, PortalLoginElementsLocators.SignInName) && IsReady(d, PortalLoginElementsLocators.Password) && IsReady(d, PortalLoginElementsLocators.SignIn));
+            var wait = new WebDriverWait(driver, LoginTimeout) { Message = "Neither the B2C (Azure AD B2C) nor the B2B (Microsoft Entra ID) sign-in page was displayed. Is the browser already signed in?" };
+            wait.Until(d => IsB2BSignIn(d) || IsB2CSignIn(d));
 
-            driver.FindElement(PortalLoginElementsLocators.SignInName).SendKeys(username.ToUnsecureString());
-            driver.FindElement(PortalLoginElementsLocators.Password).SendKeys(password.ToUnsecureString());
-            driver.FindElement(PortalLoginElementsLocators.SignIn).Click();
+            if (IsB2BSignIn(driver))
+            {
+                SignInWithB2B(driver, portalUrl, username, password, otpToken);
+            }
+            else
+            {
+                SignInWithB2C(driver, username, password);
+            }
 
             try
             {
@@ -69,6 +76,66 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             catch (WebDriverTimeoutException)
             {
                 return false;
+            }
+        }
+
+        private static bool IsB2BSignIn(IWebDriver driver)
+        {
+            return IsReady(driver, PortalLoginElementsLocators.B2BEmail);
+        }
+
+        private static bool IsB2CSignIn(IWebDriver driver)
+        {
+            return IsReady(driver, PortalLoginElementsLocators.B2CSignInName)
+                && IsReady(driver, PortalLoginElementsLocators.B2CPassword)
+                && IsReady(driver, PortalLoginElementsLocators.B2CSignIn);
+        }
+
+        // The Azure AD B2C page asks for the username and the password on one form.
+        private static void SignInWithB2C(IWebDriver driver, SecureString username, SecureString password)
+        {
+            driver.FindElement(PortalLoginElementsLocators.B2CSignInName).SendKeys(username.ToUnsecureString());
+            driver.FindElement(PortalLoginElementsLocators.B2CPassword).SendKeys(password.ToUnsecureString());
+            driver.FindElement(PortalLoginElementsLocators.B2CSignIn).Click();
+        }
+
+        // The B2B page (Microsoft Entra ID) asks for the email, then the password, then optionally a one-time code and the
+        // "stay signed in" prompt, until the browser is back on the portal.
+        private static void SignInWithB2B(IWebDriver driver, Uri portalUrl, SecureString username, SecureString password, SecureString otpToken)
+        {
+            var email = driver.FindElement(PortalLoginElementsLocators.B2BEmail);
+            email.SendKeys(username.ToUnsecureString());
+            email.SendKeys(Keys.Enter);
+
+            new WebDriverWait(driver, LoginTimeout) { Message = "The B2B (Microsoft Entra ID) sign-in page did not ask for the password." }
+                .Until(d => IsReady(d, PortalLoginElementsLocators.B2BPassword));
+            var passwordInput = driver.FindElement(PortalLoginElementsLocators.B2BPassword);
+            passwordInput.SendKeys(password.ToUnsecureString());
+            passwordInput.SendKeys(Keys.Enter);
+
+            var deadline = DateTime.UtcNow + LoginTimeout;
+            var codeEntered = false;
+            while (DateTime.UtcNow < deadline && new Uri(driver.Url).Host != portalUrl.Host)
+            {
+                if (!codeEntered && IsReady(driver, PortalLoginElementsLocators.B2BOneTimeCode))
+                {
+                    var key = otpToken?.ToUnsecureString();
+                    if (string.IsNullOrWhiteSpace(key))
+                    {
+                        throw new InvalidOperationException("The sign-in asks for a one-time code, but the user has no 'otptoken' (the secret key of the one-time codes) configured.");
+                    }
+
+                    var code = driver.FindElement(PortalLoginElementsLocators.B2BOneTimeCode);
+                    code.SendKeys(LoginManager.GenerateOneTimeCode(key));
+                    code.SendKeys(Keys.Enter);
+                    codeEntered = true;
+                }
+                else if (IsReady(driver, PortalLoginElementsLocators.B2BStaySignedIn))
+                {
+                    driver.FindElement(PortalLoginElementsLocators.B2BStaySignedIn).Click();
+                }
+
+                Thread.Sleep(500);
             }
         }
 

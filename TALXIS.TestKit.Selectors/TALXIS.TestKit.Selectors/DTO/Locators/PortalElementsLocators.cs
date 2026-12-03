@@ -102,8 +102,12 @@ namespace TALXIS.TestKit.Selectors.DTO.Locators
 
     internal static class PortalLoginElementsLocators
     {
-        internal static By SignInName => By.CssSelector(PortalElements.Css[PortalReference.Login.SignInName]);
-        internal static By Password => By.CssSelector(PortalElements.Css[PortalReference.Login.Password]);
-        internal static By SignIn => By.CssSelector(PortalElements.Css[PortalReference.Login.SignIn]);
+        internal static By B2CSignInName => By.CssSelector(PortalElements.Css[PortalReference.Login.B2CSignInName]);
+        internal static By B2CPassword => By.CssSelector(PortalElements.Css[PortalReference.Login.B2CPassword]);
+        internal static By B2CSignIn => By.CssSelector(PortalElements.Css[PortalReference.Login.B2CSignIn]);
+        internal static By B2BEmail => By.CssSelector(PortalElements.Css[PortalReference.Login.B2BEmail]);
+        internal static By B2BPassword => By.CssSelector(PortalElements.Css[PortalReference.Login.B2BPassword]);
+        internal static By B2BOneTimeCode => By.CssSelector(PortalElements.Css[PortalReference.Login.B2BOneTimeCode]);
+        internal static By B2BStaySignedIn => By.CssSelector(PortalElements.Css[PortalReference.Login.B2BStaySignedIn]);
     }
 }

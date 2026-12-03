@@ -3,7 +3,6 @@ namespace TALXIS.TestKit.Bindings.Hooks
     using System;
     using System.Collections.Immutable;
     using System.Linq;
-    using System.Threading.Tasks;
     using OpenQA.Selenium;
     using OpenQA.Selenium.BiDi;
     using OpenQA.Selenium.BiDi.Network;
@@ -22,7 +21,7 @@ namespace TALXIS.TestKit.Bindings.Hooks
         /// Starts intercepting the requests the configured headers apply to.
         /// </summary>
         [BeforeScenario(Order = 0)]
-        public async Task AddConfiguredRequestHeaders()
+        public void AddConfiguredRequestHeaders()
         {
             var configured = TestConfig.BrowserOptions.RequestHeaders;
             if (configured == null || configured.Count == 0)
@@ -36,18 +35,20 @@ namespace TALXIS.TestKit.Bindings.Hooks
                 driver = wrapper.WrappedDriver;
             }
 
-            bidi = await driver.AsBiDiAsync();
+            // The BiDi calls block on purpose: the browser lives in thread-static state, so an awaiting hook that resumed on
+            // another thread would make the next step start a second browser.
+            bidi = driver.AsBiDiAsync().GetAwaiter().GetResult();
 
             // BiDi URL patterns allow no wildcards, so the intercept matches the origin and the handler checks the full prefix.
             var patterns = configured
                 .Select(h => new Uri(h.UrlPrefix))
                 .Select(u => (UrlPattern)new PatternUrlPattern { Protocol = u.Scheme, Hostname = u.Host })
                 .ToImmutableArray();
-            await bidi.Network.AddInterceptAsync(
+            bidi.Network.AddInterceptAsync(
                 ImmutableArray.Create(InterceptPhase.BeforeRequestSent),
-                new AddInterceptOptions { UrlPatterns = patterns });
+                new AddInterceptOptions { UrlPatterns = patterns }).GetAwaiter().GetResult();
 
-            await bidi.Network.BeforeRequestSent.SubscribeAsync(async args =>
+            bidi.Network.BeforeRequestSent.SubscribeAsync(async args =>
             {
                 if (!args.IsBlocked)
                 {
@@ -62,20 +63,20 @@ namespace TALXIS.TestKit.Bindings.Hooks
                 }
 
                 await bidi.Network.ContinueRequestAsync(args.Request.Request, new ContinueRequestOptions { Headers = headers.ToImmutableArray() });
-            });
+            }).GetAwaiter().GetResult();
         }
 
         /// <summary>
         /// Closes the BiDi session before the browser is disposed of.
         /// </summary>
         [AfterScenario(Order = 0)]
-        public async Task StopAddingRequestHeaders()
+        public void StopAddingRequestHeaders()
         {
             try
             {
                 if (bidi != null)
                 {
-                    await bidi.DisposeAsync();
+                    bidi.DisposeAsync().AsTask().GetAwaiter().GetResult();
                 }
             }
             catch (Exception ex) when (ex is WebDriverException || ex is ObjectDisposedException || ex is InvalidOperationException)

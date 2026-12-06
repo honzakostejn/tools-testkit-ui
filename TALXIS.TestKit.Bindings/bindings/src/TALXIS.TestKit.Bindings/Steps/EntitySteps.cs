@@ -330,7 +330,7 @@
         [Then(@"I should be able to see a value of '(.*)' as the header title")]
         public static void ThenIShouldBeAbleToSeeAsTheHeaderTitle(string message)
         {
-            XrmApp.Entity.GetHeaderTitle().Should().Contain(message);
+            App.Entity.GetHeaderTitle().Should().Contain(message);
         }
 
         /// <summary>

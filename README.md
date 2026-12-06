@@ -295,7 +295,7 @@ The kinds of app each step acts on, worked out from the step bindings (a test ke
 | `Then I should be able to see an info form notification stating '(.*)'` | ✓ | – |
 | `Then I should be able to see a warning form notification stating '(.*)'` | ✓ | – |
 | `Then I should be able to see an error form notification stating '(.*)'` | ✓ | – |
-| `Then I should be able to see a value of '(.*)' as the header title` | ✓ | – |
+| `Then I should be able to see a value of '(.*)' as the header title` | ✓ | ✓ |
 | `Then I should be able to edit the '(.*)' field` | ✓ | ✓ |
 | `Then I should be able to see the following options in the '(.*)' option set field` | ✓ | – |
 | `Then I should be able to edit the following fields` | ✓ | ✓ |

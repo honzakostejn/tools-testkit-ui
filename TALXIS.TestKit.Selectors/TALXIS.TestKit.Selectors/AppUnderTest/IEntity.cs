@@ -45,6 +45,12 @@ namespace TALXIS.TestKit.Selectors
         bool HasValue(string field, string value, out string actual);
 
         /// <summary>
+        /// Gets the header title of the open record. A TALXIS Portal waits for the form to show one.
+        /// </summary>
+        /// <returns>The header title.</returns>
+        string GetHeaderTitle();
+
+        /// <summary>
         /// Checks whether a field is shown; when <paramref name="shown"/> is false, that it disappears and stays gone.
         /// </summary>
         /// <param name="field">The field's label or logical name.</param>

@@ -33,6 +33,7 @@ namespace TALXIS.TestKit.Selectors
 
         public static class Form
         {
+            public static string HeaderTitle = "Portal_Form_HeaderTitle";
             public static string FormDialog = "Portal_Form_FormDialog";
             public static string FieldCell = "Portal_Form_FieldCell";
             public static string RequiredIndicator = "Portal_Form_RequiredIndicator";
@@ -151,6 +152,7 @@ namespace TALXIS.TestKit.Selectors
             // Form
             { "Portal_Form_RequiredIndicator", ".TALXIS__form__cell__required-indicator" },
             { "Portal_Form_LookupControl", ".talxis__lookupControl" },
+            { "Portal_Form_HeaderTitle", "[class*='FormPage_formHeader'] .ms-Persona-primaryText" },
             { "Portal_Form_LookupValue", ".talxis__lookupControl button[data-entity]" },
             { "Portal_Form_LookupInput", "input.ms-BasePicker-input" },
             { "Portal_Form_TextInput", "textarea, input.ms-TextField-field" },

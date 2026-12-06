@@ -38,6 +38,7 @@ namespace TALXIS.TestKit.Selectors.DTO.Locators
             .Replace("[NAMEPREFIX]", (labelOrName + ".").ToXPathLiteral()));
         internal static By RequiredIndicator => By.CssSelector(PortalElements.Css[PortalReference.Form.RequiredIndicator]);
         internal static By LockIcon => By.XPath(PortalElements.Xpath[PortalReference.Form.LockIcon]);
+        internal static By HeaderTitle => By.CssSelector(PortalElements.Css[PortalReference.Form.HeaderTitle]);
         internal static By LookupControl => By.CssSelector(PortalElements.Css[PortalReference.Form.LookupControl]);
         internal static By LookupValue => By.CssSelector(PortalElements.Css[PortalReference.Form.LookupValue]);
         internal static By LookupRemove => By.XPath(PortalElements.Xpath[PortalReference.Form.LookupRemove]);

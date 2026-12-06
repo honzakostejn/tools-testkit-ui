@@ -94,6 +94,23 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
                 || cell.FindElements(PortalFormElementsLocators.TextInput).Count > 0;
         }
 
+        internal BrowserCommandResult<string> GetHeaderTitle(TimeSpan timeout)
+        {
+            return Client.Execute(Client.GetNoRetryOptions("Get Portal Header Title"), driver =>
+            {
+                var title = string.Empty;
+                PortalPageManager.WaitFor(
+                    driver,
+                    () =>
+                    {
+                        title = PortalPageManager.NormalizeText(driver.FindElements(PortalFormElementsLocators.HeaderTitle).FirstOrDefault(element => element.Displayed)?.Text ?? string.Empty);
+                        return title.Length > 0;
+                    },
+                    timeout);
+                return title;
+            });
+        }
+
         internal BrowserCommandResult<string> GetValue(string field, string expected, TimeSpan timeout)
         {
             return Client.Execute(Client.GetNoRetryOptions($"Get Portal Field Value: {field}"), driver =>

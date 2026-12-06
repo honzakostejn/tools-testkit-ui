@@ -37,6 +37,9 @@ namespace TALXIS.TestKit.Selectors
         }
 
         /// <inheritdoc/>
+        public string GetHeaderTitle() => _formManager.GetHeaderTitle(PortalFormManager.RenderTimeout).Value;
+
+        /// <inheritdoc/>
         public bool IsFieldShown(string field, bool shown) => _formManager.IsFieldShown(field, shown).Value;
 
         /// <inheritdoc/>

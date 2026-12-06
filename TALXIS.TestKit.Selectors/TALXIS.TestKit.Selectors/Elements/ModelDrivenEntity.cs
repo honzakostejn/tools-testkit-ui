@@ -27,6 +27,9 @@ namespace TALXIS.TestKit.Selectors
         public bool IsTabSelected(string tab) => _xrmApp.Entity.GetAttributeOfActiveTab("aria-label") == tab;
 
         /// <inheritdoc/>
+        public string GetHeaderTitle() => _xrmApp.Entity.GetHeaderTitle();
+
+        /// <inheritdoc/>
         public void SetValue(string field, string value)
         {
             var driver = _xrmApp._client.Browser.Driver;

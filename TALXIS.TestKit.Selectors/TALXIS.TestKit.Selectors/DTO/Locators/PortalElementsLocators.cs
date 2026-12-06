@@ -118,5 +118,6 @@ namespace TALXIS.TestKit.Selectors.DTO.Locators
         internal static By B2BVerificationCodeOption => By.CssSelector(PortalElements.Css[PortalReference.Login.B2BVerificationCodeOption]);
         internal static By B2BOneTimeCode => By.CssSelector(PortalElements.Css[PortalReference.Login.B2BOneTimeCode]);
         internal static By B2BStaySignedIn => By.CssSelector(PortalElements.Css[PortalReference.Login.B2BStaySignedIn]);
+        internal static By B2BNotNow => By.XPath(PortalElements.Xpath[PortalReference.Login.B2BNotNow]);
     }
 }

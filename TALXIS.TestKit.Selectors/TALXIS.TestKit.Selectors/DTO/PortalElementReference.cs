@@ -112,6 +112,7 @@ namespace TALXIS.TestKit.Selectors
             public static string B2BVerificationCodeOption = "Portal_Login_B2B_VerificationCodeOption";
             public static string B2BOneTimeCode = "Portal_Login_B2B_OneTimeCode";
             public static string B2BStaySignedIn = "Portal_Login_B2B_StaySignedIn";
+            public static string B2BNotNow = "Portal_Login_B2B_NotNow";
         }
     }
 
@@ -207,6 +208,9 @@ namespace TALXIS.TestKit.Selectors
 
         public static Dictionary<string, string> Xpath = new Dictionary<string, string>()
         {
+            // Login: Microsoft Entra ID offers to set up another sign-in method ("Keep your account secure") and lets it be put off.
+            { "Portal_Login_B2B_NotNow", "//*[(self::a or self::button or self::input) and (normalize-space()='Not now' or @value='Not now')]" },
+
             // Form: the innermost form cell with the label or control, since a cell can host a nested form (e.g. the detail
             // of the record selected in a subgrid), whose cells it then contains.
             { "Portal_Form_FormDialog", Modal + "[.//section[contains(@class, 'TALXIS__form')]]" },

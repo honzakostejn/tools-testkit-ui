@@ -18,7 +18,10 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
     public class PortalLoginManager
     {
         private const int SignInAttempts = 2;
+        private const int OneTimeCodeAttempts = 3;
         private static readonly TimeSpan LoginTimeout = TimeSpan.FromSeconds(60);
+        private static readonly TimeSpan SignInTimeout = TimeSpan.FromSeconds(90);
+        private static readonly TimeSpan OneTimeCodeGrace = TimeSpan.FromSeconds(5);
 
         public PortalLoginManager(WebClient client)
         {
@@ -59,13 +62,13 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             var wait = new WebDriverWait(driver, LoginTimeout) { Message = "Neither the B2C (Azure AD B2C) nor the B2B (Microsoft Entra ID) sign-in page was displayed. Is the browser already signed in?" };
             wait.Until(d => IsB2BSignIn(d) || IsB2CSignIn(d));
 
-            if (IsB2BSignIn(driver))
+            if (IsB2CSignIn(driver))
             {
-                SignInWithB2B(driver, portalUrl, username, password, otpToken);
+                SignInWithB2C(driver, username, password);
             }
             else
             {
-                SignInWithB2C(driver, username, password);
+                SignInWithB2B(driver, portalUrl, username, password, otpToken);
             }
 
             try
@@ -79,9 +82,13 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             }
         }
 
+        // Any page of the B2B sign-in: a sign-in that starts again can land on a later one than the email.
         private static bool IsB2BSignIn(IWebDriver driver)
         {
-            return IsReady(driver, PortalLoginElementsLocators.B2BEmail);
+            return IsReady(driver, PortalLoginElementsLocators.B2BEmail)
+                || IsReady(driver, PortalLoginElementsLocators.B2BPassword)
+                || IsReady(driver, PortalLoginElementsLocators.B2BVerificationCodeOption)
+                || IsReady(driver, PortalLoginElementsLocators.B2BOneTimeCode);
         }
 
         private static bool IsB2CSignIn(IWebDriver driver)
@@ -99,21 +106,31 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             driver.FindElement(PortalLoginElementsLocators.B2CSignIn).Click();
         }
 
-        // The B2B page (Microsoft Entra ID) asks for the email, then the password, then optionally a one-time
-        // code (chosen among the verification methods) and the "stay signed in" prompt, until the browser is back on the portal.
+        // The B2B pages (Microsoft Entra ID) ask for the email, the password, optionally a one-time code (chosen among the
+        // verification methods) and the "stay signed in" prompt, in that order; each is answered when it is shown, until the
+        // browser is back on the portal.
         private static void SignInWithB2B(IWebDriver driver, Uri portalUrl, SecureString username, SecureString password, SecureString otpToken)
         {
-            OnFreshElement(() => driver.FindElement(PortalLoginElementsLocators.B2BEmail).SendKeys(username.ToUnsecureString() + Keys.Enter));
+            var deadline = DateTime.UtcNow + SignInTimeout;
+            var emailEntered = false;
+            var passwordEntered = false;
+            var codesEntered = 0;
+            var lastCode = string.Empty;
+            var lastCodeAt = DateTime.MinValue;
 
-            new WebDriverWait(driver, LoginTimeout) { Message = "The B2B (Microsoft Entra ID) sign-in page did not ask for the password." }
-                .Until(d => IsReady(d, PortalLoginElementsLocators.B2BPassword));
-            OnFreshElement(() => driver.FindElement(PortalLoginElementsLocators.B2BPassword).SendKeys(password.ToUnsecureString() + Keys.Enter));
-
-            var deadline = DateTime.UtcNow + LoginTimeout;
-            var codeEntered = false;
             while (DateTime.UtcNow < deadline && new Uri(driver.Url).Host != portalUrl.Host)
             {
-                if (!codeEntered && IsReady(driver, PortalLoginElementsLocators.B2BOneTimeCode))
+                if (!emailEntered && IsReady(driver, PortalLoginElementsLocators.B2BEmail))
+                {
+                    OnFreshElement(() => driver.FindElement(PortalLoginElementsLocators.B2BEmail).SendKeys(username.ToUnsecureString() + Keys.Enter));
+                    emailEntered = true;
+                }
+                else if (!passwordEntered && IsReady(driver, PortalLoginElementsLocators.B2BPassword))
+                {
+                    OnFreshElement(() => driver.FindElement(PortalLoginElementsLocators.B2BPassword).SendKeys(password.ToUnsecureString() + Keys.Enter));
+                    passwordEntered = true;
+                }
+                else if (IsReady(driver, PortalLoginElementsLocators.B2BOneTimeCode) && (codesEntered == 0 || (codesEntered < OneTimeCodeAttempts && DateTime.UtcNow - lastCodeAt > OneTimeCodeGrace)))
                 {
                     var key = otpToken?.ToUnsecureString();
                     if (string.IsNullOrWhiteSpace(key))
@@ -121,16 +138,32 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
                         throw new InvalidOperationException("The sign-in asks for a one-time code, but the user has no 'otptoken' (the secret key of the one-time codes) configured.");
                     }
 
-                    OnFreshElement(() => driver.FindElement(PortalLoginElementsLocators.B2BOneTimeCode).SendKeys(LoginManager.GenerateOneTimeCode(key) + Keys.Enter));
-                    codeEntered = true;
+                    // A code of the time step that was already tried is not tried again: it waits for the next one.
+                    var code = LoginManager.GenerateOneTimeCode(key);
+                    if (code != lastCode)
+                    {
+                        OnFreshElement(() =>
+                        {
+                            var input = driver.FindElement(PortalLoginElementsLocators.B2BOneTimeCode);
+                            input.Clear();
+                            input.SendKeys(code + Keys.Enter);
+                        });
+                        lastCode = code;
+                        lastCodeAt = DateTime.UtcNow;
+                        codesEntered++;
+                    }
                 }
-                else if (!codeEntered && IsReady(driver, PortalLoginElementsLocators.B2BVerificationCodeOption))
+                else if (codesEntered == 0 && IsReady(driver, PortalLoginElementsLocators.B2BVerificationCodeOption))
                 {
                     ClickIfStillShown(driver, PortalLoginElementsLocators.B2BVerificationCodeOption);
                 }
                 else if (IsReady(driver, PortalLoginElementsLocators.B2BStaySignedIn))
                 {
                     ClickIfStillShown(driver, PortalLoginElementsLocators.B2BStaySignedIn);
+                }
+                else if (IsReady(driver, PortalLoginElementsLocators.B2BNotNow))
+                {
+                    ClickIfStillShown(driver, PortalLoginElementsLocators.B2BNotNow);
                 }
 
                 Thread.Sleep(500);
@@ -143,14 +176,14 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             return text.Length > 300 ? text.Substring(0, 300) : text;
         }
 
-        // The prompt can go away on its own between seeing it and clicking it, and then there is nothing left to click.
+        // The prompt can go away on its own between seeing it and clicking it, and it can be covered while the page transitions; the sign-in loop tries again.
         private static void ClickIfStillShown(IWebDriver driver, By element)
         {
             try
             {
                 driver.FindElement(element).Click();
             }
-            catch (Exception e) when (e is NoSuchElementException or StaleElementReferenceException)
+            catch (Exception e) when (e is NoSuchElementException or StaleElementReferenceException or ElementClickInterceptedException)
             {
             }
         }

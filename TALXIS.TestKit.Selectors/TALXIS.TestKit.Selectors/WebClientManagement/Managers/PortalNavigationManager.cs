@@ -16,7 +16,7 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
     /// </remarks>
     public class PortalNavigationManager
     {
-        private static readonly TimeSpan NavigationTimeout = TimeSpan.FromSeconds(10);
+        private static readonly TimeSpan NavigationTimeout = TimeSpan.FromSeconds(15);
         private static readonly TimeSpan PageLoadTimeout = TimeSpan.FromSeconds(60);
 
         public PortalNavigationManager(WebClient client)
@@ -38,6 +38,14 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
                     () => driver.FindElements(PortalAppSwitcherElementsLocators.Tile(appName)).FirstOrDefault(tile => tile.Displayed),
                     PageLoadTimeout,
                     $"The '{appName}' app in the app switcher");
+
+                // The portal that was open stays in place, and reports itself ready, until the chosen app has replaced it.
+                PortalPageManager.WaitUntil(
+                    driver,
+                    d => !d.FindElements(PortalAppSwitcherElementsLocators.Tile(appName)).Any(tile => tile.Displayed)
+                        && d.FindElements(PortalNavigationElementsLocators.HorizontalItems).Concat(d.FindElements(PortalNavigationElementsLocators.VerticalItems)).Any(item => item.Displayed) ? d : null,
+                    PageLoadTimeout,
+                    $"The '{appName}' app did not show its navigation.");
                 return PortalPageManager.WaitForReady(driver, PageLoadTimeout, $"The '{appName}' app did not finish loading.");
             });
         }

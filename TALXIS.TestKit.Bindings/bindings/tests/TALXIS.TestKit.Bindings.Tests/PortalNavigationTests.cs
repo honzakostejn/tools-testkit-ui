@@ -46,11 +46,12 @@ namespace TALXIS.TestKit.Bindings.Tests
         public void OpensAnAppFromTheAppSwitcher()
         {
             PortalTestPage.Run("window.TALXIS.Portal.Context = { isNavbarLoaded: true, isLoading: false };");
+            PortalTestPage.Run("window.pick = function (title) { clicks.push(title); document.querySelector('.TALXIS__dialog--app-switcher').closest('[role=dialog]').remove(); };");
             PortalTestPage.Run(
                 "document.body.insertAdjacentHTML('beforeend', '<div role=\"dialog\"><div class=\"ms-Dialog TALXIS__dialog--app-switcher\">"
-                + "<div class=\"ms-DocumentCard\"><div class=\"ms-DocumentCardTitle\" role=\"button\" title=\"Provoz\" onclick=\"clicks.push(this.title)\">Provoz</div></div>"
-                + "<div class=\"ms-DocumentCard\"><div class=\"ms-DocumentCardTitle\" role=\"button\" title=\"Adresář\" onclick=\"clicks.push(this.title)\">Adresář</div>"
-                + "<div class=\"ms-DocumentCardTitle\" role=\"button\" title=\"Agenda\" onclick=\"clicks.push(this.title)\">Zde naleznete agendu.</div></div>"
+                + "<div class=\"ms-DocumentCard\"><div class=\"ms-DocumentCardTitle\" role=\"button\" title=\"Provoz\" onclick=\"pick(this.title)\">Provoz</div></div>"
+                + "<div class=\"ms-DocumentCard\"><div class=\"ms-DocumentCardTitle\" role=\"button\" title=\"Adresář\" onclick=\"pick(this.title)\">Adresář</div>"
+                + "<div class=\"ms-DocumentCardTitle\" role=\"button\" title=\"Agenda\" onclick=\"pick(this.title)\">Zde naleznete agendu.</div></div>"
                 + "</div></div>');");
             new PortalNavigationManager(PortalTestPage.Client()).OpenApp("Adresář");
 

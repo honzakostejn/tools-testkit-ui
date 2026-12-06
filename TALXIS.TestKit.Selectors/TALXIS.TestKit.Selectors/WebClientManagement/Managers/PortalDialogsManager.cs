@@ -16,6 +16,10 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         private static readonly TimeSpan StateTimeout = TimeSpan.FromSeconds(10);
         private static readonly TimeSpan LoadTimeout = TimeSpan.FromSeconds(30);
 
+        // Some buttons trigger asynchronous actions, and the next button is not available until they finish (e.g. a wizard
+        // step saves to Dataverse and loads the data of the next step, which can take a minute).
+        private static readonly TimeSpan ButtonTimeout = TimeSpan.FromSeconds(120);
+
         public PortalDialogsManager(WebClient client)
         {
             Client = client ?? throw new ArgumentNullException(nameof(client));
@@ -45,7 +49,7 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
                 PortalPageManager.WaitUntil(
                     driver,
                     d => d.FindElements(PortalDialogElementsLocators.Modal).LastOrDefault()?.FindElement(PortalDialogElementsLocators.FooterButton(label)) is { Enabled: true } button ? button : null,
-                    LoadTimeout,
+                    ButtonTimeout,
                     $"The '{label}' button was not found on the displayed dialog.").Click();
                 return true;
             });

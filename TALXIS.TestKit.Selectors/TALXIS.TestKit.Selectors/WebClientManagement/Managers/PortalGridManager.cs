@@ -431,7 +431,7 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         }
 
         // Finds a command in a command bar (a ribbon or a row), including its overflow menu.
-        private static IWebElement FindCommandInBar(IWebDriver driver, IWebElement bar, string command)
+        internal static IWebElement FindCommandInBar(IWebDriver driver, IWebElement bar, string command)
         {
             var found = bar.FindElements(PortalGridElementsLocators.Command).FirstOrDefault(c => IsCommand(c, command));
             if (found != null)

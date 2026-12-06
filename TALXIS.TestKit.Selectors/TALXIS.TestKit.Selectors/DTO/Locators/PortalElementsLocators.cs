@@ -11,6 +11,8 @@ namespace TALXIS.TestKit.Selectors.DTO.Locators
         internal static By Modal => By.CssSelector(ModalSelector);
         internal static By ContextualMenu => By.CssSelector(PortalElements.Css[PortalReference.Page.ContextualMenu]);
         internal static By OverflowButton => By.CssSelector(PortalElements.Css[PortalReference.Page.OverflowButton]);
+        internal static By Ribbon => By.CssSelector(PortalElements.Css[PortalReference.Page.Ribbon]);
+        internal static By GlobalRibbon => By.CssSelector(PortalElements.Css[PortalReference.Page.GlobalRibbon]);
     }
 
     internal static class PortalNavigationElementsLocators

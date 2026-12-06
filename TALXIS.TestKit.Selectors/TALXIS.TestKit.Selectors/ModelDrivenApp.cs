@@ -18,6 +18,7 @@ namespace TALXIS.TestKit.Selectors
         public ModelDrivenLogin Login => new ModelDrivenLogin(_xrmApp);
         public ModelDrivenNavigation Navigation => new ModelDrivenNavigation(_xrmApp);
         public ModelDrivenEntity Entity => new ModelDrivenEntity(_xrmApp);
+        public ModelDrivenCommandBar CommandBar => new ModelDrivenCommandBar(_xrmApp);
         public ModelDrivenSubGrid SubGrid => new ModelDrivenSubGrid(_xrmApp);
         public ModelDrivenDialogs Dialogs => new ModelDrivenDialogs(_xrmApp);
         public ModelDrivenDatasetGrid DatasetGrid => new ModelDrivenDatasetGrid();
@@ -25,6 +26,7 @@ namespace TALXIS.TestKit.Selectors
         ILogin IAppUnderTest.Login => Login;
         INavigation IAppUnderTest.Navigation => Navigation;
         IEntity IAppUnderTest.Entity => Entity;
+        ICommandBar IAppUnderTest.CommandBar => CommandBar;
         ISubGrid IAppUnderTest.SubGrid => SubGrid;
         IDialogs IAppUnderTest.Dialogs => Dialogs;
         IDatasetGrid IAppUnderTest.DatasetGrid => DatasetGrid;

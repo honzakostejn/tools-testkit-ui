@@ -24,6 +24,13 @@ namespace TALXIS.TestKit.Selectors
         /// <summary>Gets the tabs and fields of the open form.</summary>
         IEntity Entity { get; }
 
+        /// <summary>
+        /// Gets the command bar of the open page: in a model-driven app its command bar, in a TALXIS Portal the ribbon of the
+        /// page (the homepage view ribbon of a view page, the form ribbon of a record page). The global ribbon of the portal's
+        /// header is reached with <see cref="ICommandBar.ClickGlobalCommand"/>.
+        /// </summary>
+        ICommandBar CommandBar { get; }
+
         /// <summary>Gets the subgrids of the open page.</summary>
         ISubGrid SubGrid { get; }
 

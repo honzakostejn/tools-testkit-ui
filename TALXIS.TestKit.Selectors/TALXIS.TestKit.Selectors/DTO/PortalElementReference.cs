@@ -14,6 +14,8 @@ namespace TALXIS.TestKit.Selectors
             public static string Modal = "Portal_Page_Modal";
             public static string ContextualMenu = "Portal_Page_ContextualMenu";
             public static string OverflowButton = "Portal_Page_OverflowButton";
+            public static string Ribbon = "Portal_Page_Ribbon";
+            public static string GlobalRibbon = "Portal_Page_GlobalRibbon";
         }
 
         public static class Navigation
@@ -132,6 +134,10 @@ namespace TALXIS.TestKit.Selectors
             { "Portal_Page_Modal", "div[role='dialog'], div[role='alertdialog']" },
             { "Portal_Page_ContextualMenu", ".ms-ContextualMenu" },
             { "Portal_Page_OverflowButton", ".ms-CommandBar-overflowButton" },
+            // The ribbon of a page is a child of the page section (the homepage view ribbon of a view page, the form ribbon of a
+            // record page); the ribbons of subgrids are nested deeper, and the global ribbon is in the header.
+            { "Portal_Page_Ribbon", "main.TALXIS__portal__content > section > .TALXIS__ribbon" },
+            { "Portal_Page_GlobalRibbon", "header.TALXIS__portal__header .TALXIS__ribbon" },
 
             // Navigation
             { "Portal_Navigation_HorizontalItems", "[data-id^='sitemap-entity-']" },

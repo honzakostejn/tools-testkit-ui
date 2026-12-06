@@ -19,6 +19,7 @@ namespace TALXIS.TestKit.Selectors
         public PortalLogin Login => new PortalLogin(_client);
         public PortalNavigation Navigation => new PortalNavigation(_client);
         public PortalEntity Entity => new PortalEntity(_client);
+        public PortalCommandBar CommandBar => new PortalCommandBar(_client);
         public PortalSubGrid SubGrid => new PortalSubGrid(_client);
         public PortalDialogs Dialogs => new PortalDialogs(_client);
         public PortalDatasetGrid DatasetGrid => new PortalDatasetGrid(_client);
@@ -26,6 +27,7 @@ namespace TALXIS.TestKit.Selectors
         ILogin IAppUnderTest.Login => Login;
         INavigation IAppUnderTest.Navigation => Navigation;
         IEntity IAppUnderTest.Entity => Entity;
+        ICommandBar IAppUnderTest.CommandBar => CommandBar;
         ISubGrid IAppUnderTest.SubGrid => SubGrid;
         IDialogs IAppUnderTest.Dialogs => Dialogs;
         IDatasetGrid IAppUnderTest.DatasetGrid => DatasetGrid;

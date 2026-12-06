@@ -148,6 +148,11 @@ Scenario: A customer can read their invoices
   `I am logged in to the portal as '<alias>'` keeps logging in to a portal.
 - `I open the '<page>' page from the navigation` opens a navigation item by its label: a portal's navigation item, or a
   subarea of the app's current area.
+- `I select the '<command>' command` clicks a command of the page's command bar. A portal has several ribbons (global,
+  homepage view, form, subgrid); the step acts on the ribbon of the page: the homepage view ribbon of a view page, the form
+  ribbon of a record page. It finds a command by its label, button id, command id or icon file name.
+  `I select the '<command>' command in the global ribbon` clicks a command of the ribbon in the header (e.g. the settings).
+  Subgrid commands have their own steps.
 - Steps for what only one kind of app has fail on the other with a `NotSupportedException` naming the operation, e.g. a
   disabled navigation item (`the '<item>' subarea should be disabled with the message '<message>'`), which only a portal
   shows.
@@ -225,7 +230,8 @@ The kinds of app each step acts on, worked out from the step bindings (a test ke
 | `Then I should be able to see a value of '(true\|false)' in the '(.*)' boolean field on the business process flow` | ✓ | – |
 | `Then I should be able to see a value of '((?:0?[1-9]\|[12][0-9]\|3[01])[\\/\\-](?:0?[1-9]\|1[012])[\\/\\-]\d{4}(?: \d{1,2}[:-]\d{2}(?:[:-]\d{2,3})*)?)' in the '(.*)' datetime field on the business process flow` | ✓ | – |
 | `Then the record should be in the '(.*)' stage of the business process flow` | – | – |
-| `When I select the '(.*)' command` | ✓ | – |
+| `When I select the '(.*)' command` | ✓ | ✓ |
+| `When I select the '(.*)' command in the global ribbon` | – | ✓ |
 | `When I select the '([^']+)' command under the '([^']+)' flyout` | ✓ | – |
 | `Then I should be able to see the '(.*)' command` | ✓ | – |
 | `Then I should not be able to see the '(.*)' command` | ✓ | – |

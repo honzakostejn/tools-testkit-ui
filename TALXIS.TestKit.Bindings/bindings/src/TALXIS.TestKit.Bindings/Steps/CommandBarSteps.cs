@@ -22,7 +22,17 @@
         [When("I select the '(.*)' command")]
         public static void WhenISelectTheCommand(string commandName)
         {
-            XrmApp.CommandBar.ClickCommand(commandName);
+            App.CommandBar.ClickCommand(commandName);
+        }
+
+        /// <summary>
+        /// Selects a command of the global ribbon.
+        /// </summary>
+        /// <param name="commandName">The label of the command.</param>
+        [When("I select the '(.*)' command in the global ribbon")]
+        public static void WhenISelectTheCommandInTheGlobalRibbon(string commandName)
+        {
+            App.CommandBar.ClickGlobalCommand(commandName);
         }
 
         /// <summary>

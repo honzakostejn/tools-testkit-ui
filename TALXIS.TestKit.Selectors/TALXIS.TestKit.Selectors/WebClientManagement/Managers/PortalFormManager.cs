@@ -87,7 +87,18 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
                 if (!WaitForField(driver, field, HasValueControl, RenderTimeout))
                     throw new NoSuchElementException($"The '{field}' field shows no control to enter a value into.");
 
-                SetValue(driver, FindField(driver, field), value);
+                var cell = FindField(driver, field);
+                var isDate = cell.FindElements(PortalFormElementsLocators.DateInput).Count > 0;
+                try
+                {
+                    SetValue(driver, cell, value);
+                }
+                catch (StaleElementReferenceException) when (isDate)
+                {
+                    // The form of a dialog can render again while the calendar opens, which leaves the field's cell stale.
+                    SetValue(driver, FindField(driver, field), value);
+                }
+
                 return true;
             });
         }

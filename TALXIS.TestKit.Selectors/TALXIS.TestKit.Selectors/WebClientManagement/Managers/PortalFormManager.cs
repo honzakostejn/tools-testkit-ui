@@ -23,6 +23,10 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         // Tabs and fields of a page (or of the record selected in its subgrid) can render well after the page loads.
         internal static readonly TimeSpan RenderTimeout = TimeSpan.FromSeconds(30);
 
+        // A form that saves related records (e.g. the people of an organization) renders its tabs again afterwards, which
+        // can take longer than the first render.
+        private static readonly TimeSpan TabRenderTimeout = TimeSpan.FromSeconds(90);
+
         // How long a click on a tab is given to select it before the tab is clicked again.
         private static readonly TimeSpan TabClickSettleTime = TimeSpan.FromSeconds(3);
 
@@ -40,8 +44,8 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         {
             return Client.Execute(Client.GetNoRetryOptions($"Select Portal Tab: {tab}"), driver =>
             {
-                PortalPageManager.WaitFor(driver, () => FindTab(driver, tab) != null, RenderTimeout);
-                var selected = SelectTab(driver, tab, RenderTimeout);
+                PortalPageManager.WaitFor(driver, () => FindTab(driver, tab) != null, TabRenderTimeout);
+                var selected = SelectTab(driver, tab, TabRenderTimeout);
                 PortalPageManager.CloseMenus(driver);
                 if (!selected)
                     throw new InvalidOperationException($"The '{tab}' tab did not become the selected one after clicking it.");

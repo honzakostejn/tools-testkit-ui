@@ -19,6 +19,12 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         private static readonly TimeSpan NavigationTimeout = TimeSpan.FromSeconds(15);
         private static readonly TimeSpan PageLoadTimeout = TimeSpan.FromSeconds(60);
 
+        // How long the switcher that a fresh sign-in shows is awaited before it is opened with the button of the header.
+        private static readonly TimeSpan AppSwitcherTimeout = TimeSpan.FromSeconds(10);
+
+        // How long the switcher that the button of the header opens is awaited before the button is clicked again.
+        private static readonly TimeSpan LauncherRetryTime = TimeSpan.FromSeconds(8);
+
         public PortalNavigationManager(WebClient client)
         {
             Client = client ?? throw new ArgumentNullException(nameof(client));
@@ -33,21 +39,82 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         {
             return Client.Execute(Client.GetNoRetryOptions($"Open Portal App: {appName}"), driver =>
             {
-                PortalPageManager.ClickWhenUnblocked(
+                var started = DateTime.UtcNow;
+                var launcherClickedAt = DateTime.MinValue;
+                var clicked = PortalPageManager.WaitFor(
                     driver,
-                    () => driver.FindElements(PortalAppSwitcherElementsLocators.Tile(appName)).FirstOrDefault(tile => tile.Displayed),
-                    PageLoadTimeout,
-                    $"The '{appName}' app in the app switcher");
+                    () => AdvanceTowardsApp(driver, appName, started, ref launcherClickedAt),
+                    PageLoadTimeout);
+
+                if (!clicked)
+                    throw new NoSuchElementException($"The '{appName}' app is not displayed in the app switcher.");
 
                 // The portal that was open stays in place, and reports itself ready, until the chosen app has replaced it.
                 PortalPageManager.WaitUntil(
                     driver,
                     d => !d.FindElements(PortalAppSwitcherElementsLocators.Tile(appName)).Any(tile => tile.Displayed)
-                        && d.FindElements(PortalNavigationElementsLocators.HorizontalItems).Concat(d.FindElements(PortalNavigationElementsLocators.VerticalItems)).Any(item => item.Displayed) ? d : null,
+                        && IsNavigationShown(d) ? d : null,
                     PageLoadTimeout,
                     $"The '{appName}' app did not show its navigation.");
                 return PortalPageManager.WaitForReady(driver, PageLoadTimeout, $"The '{appName}' app did not finish loading.");
             });
+        }
+
+        private static bool AdvanceTowardsApp(IWebDriver driver, string appName, DateTime started, ref DateTime launcherClickedAt)
+        {
+            if (IsAppOpen(driver, appName))
+                return true;
+
+            var tile = FindDisplayed(driver, PortalAppSwitcherElementsLocators.Tile(appName));
+            if (tile != null)
+                return TryClick(tile);
+
+            OpenAppSwitcherWhenDue(driver, started, ref launcherClickedAt);
+            return false;
+        }
+
+        private static bool IsAppOpen(IWebDriver driver, string appName)
+        {
+            // The title of a page of an app starts with the title of the app: "{app} | {page}".
+            return driver.Title.StartsWith($"{appName} | ", StringComparison.Ordinal) && IsNavigationShown(driver);
+        }
+
+        private static void OpenAppSwitcherWhenDue(IWebDriver driver, DateTime started, ref DateTime launcherClickedAt)
+        {
+            // A fresh sign-in shows the app switcher. A browser that is signed in already opens the portal in the app it was
+            // in, and the switcher is then opened with the button of the header, which is tried again while no app is shown.
+            var launcher = FindDisplayed(driver, PortalAppSwitcherElementsLocators.Launcher);
+            if (launcher == null || DateTime.UtcNow - started <= AppSwitcherTimeout || DateTime.UtcNow - launcherClickedAt <= LauncherRetryTime)
+                return;
+
+            // The progress overlay of the portal can still cover the button; it is clicked again later.
+            if (TryClick(launcher))
+                launcherClickedAt = DateTime.UtcNow;
+        }
+
+        private static IWebElement FindDisplayed(IWebDriver driver, By locator)
+        {
+            return driver.FindElements(locator).FirstOrDefault(found => found.Displayed);
+        }
+
+        private static bool TryClick(IWebElement element)
+        {
+            try
+            {
+                element.Click();
+                return true;
+            }
+            catch (Exception e) when (e is ElementClickInterceptedException || e is ElementNotInteractableException)
+            {
+                return false;
+            }
+        }
+
+        private static bool IsNavigationShown(IWebDriver driver)
+        {
+            return driver.FindElements(PortalNavigationElementsLocators.HorizontalItems)
+                .Concat(driver.FindElements(PortalNavigationElementsLocators.VerticalItems))
+                .Any(item => item.Displayed);
         }
 
         internal BrowserCommandResult<bool> OpenPage(string label)

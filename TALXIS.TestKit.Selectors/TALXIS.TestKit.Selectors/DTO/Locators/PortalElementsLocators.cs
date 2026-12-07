@@ -112,6 +112,7 @@ namespace TALXIS.TestKit.Selectors.DTO.Locators
 
     internal static class PortalAppSwitcherElementsLocators
     {
+        internal static By Launcher => By.CssSelector(PortalElements.Css[PortalReference.AppSwitcher.Launcher]);
         internal static By Tile(string appName) => By.XPath(PortalElements.Xpath[PortalReference.AppSwitcher.Tile].Replace("[LABEL]", appName.ToXPathLiteral()));
     }
 

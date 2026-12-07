@@ -106,6 +106,7 @@ namespace TALXIS.TestKit.Selectors
 
         public static class AppSwitcher
         {
+            public static string Launcher = "Portal_AppSwitcher_Launcher";
             public static string Tile = "Portal_AppSwitcher_Tile";
         }
 
@@ -151,6 +152,9 @@ namespace TALXIS.TestKit.Selectors
             // Navigation
             { "Portal_Navigation_HorizontalItems", "[data-id^='sitemap-entity-']" },
             { "Portal_Navigation_VerticalItems", ".TALXIS__navigation--vertical .ms-Nav-link" },
+
+            // App switcher: the button of the header that opens it.
+            { "Portal_AppSwitcher_Launcher", "button[class*='Navbar_appSwitcherButton']" },
 
             // Tabs
             { "Portal_Tabs_Bars", ".TALXIS__form__tab" },
@@ -236,7 +240,9 @@ namespace TALXIS.TestKit.Selectors
             { "Portal_Form_OptionSetOption", "//button[contains(@class, 'ms-ComboBox-option') and @title=[LABEL]]" },
 
             // App switcher: the dialog that lists the apps; an app's tile is a card whose title is the app's name.
-            { "Portal_AppSwitcher_Tile", "//div[contains(@class, 'TALXIS__dialog--app-switcher')]//div[contains(@class, 'ms-DocumentCardTitle') and @role='button' and normalize-space()=[LABEL]]" },
+            // The switcher that a fresh sign-in shows lists the apps as cards; the one that the header button opens, as navigation links.
+            { "Portal_AppSwitcher_Tile", "//div[contains(@class, 'TALXIS__dialog--app-switcher')]//div[contains(@class, 'ms-DocumentCardTitle') and @role='button' and normalize-space()=[LABEL]]"
+                + "|//div[@role='dialog']//a[contains(@class, 'ms-Button--action') and @title=[LABEL]]" },
 
             // Dialog
             { "Portal_Dialog_Modal", Modal },

@@ -17,7 +17,7 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
     {
         private static readonly TimeSpan Timeout = PortalFormManager.RenderTimeout;
 
-        internal static void SetValue(IWebDriver driver, IWebElement cell, string value)
+        internal static void SetValue(IWebDriver driver, IWebElement cell, string value, Func<IWebElement> findCell)
         {
             FindEmptyInput(driver, cell, value).SendKeys(value);
 
@@ -34,7 +34,7 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
                 Timeout,
                 $"No record matching '{value}' was suggested in the lookup.").Click();
 
-            WaitForValue(driver, cell, $"The lookup did not take the record matching '{value}'.");
+            WaitForValue(driver, findCell, $"The lookup did not take the record matching '{value}'.");
         }
 
         internal static void Search(IWebDriver driver, IWebElement cell, string text)
@@ -48,7 +48,7 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         {
             var cell = FindCellBeingSearched(driver);
             PortalPageManager.WaitUntil(driver, d => FindSuggestions(d).ElementAtOrDefault(position - 1), Timeout, $"The lookup did not suggest a record at position {position}.").Click();
-            WaitForValue(driver, cell, $"The lookup did not take the record at position {position}.");
+            WaitForValue(driver, () => cell, $"The lookup did not take the record at position {position}.");
         }
 
         private static IWebElement FindEmptyInput(IWebDriver driver, IWebElement cell, string text)
@@ -64,9 +64,9 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             return driver.FindElements(PortalFormElementsLocators.LookupSuggestions).Where(o => o.Displayed && !string.IsNullOrWhiteSpace(o.Text)).ToList();
         }
 
-        private static void WaitForValue(IWebDriver driver, IWebElement cell, string message)
+        private static void WaitForValue(IWebDriver driver, Func<IWebElement> findCell, string message)
         {
-            PortalPageManager.WaitUntil(driver, _ => cell.FindElements(PortalFormElementsLocators.LookupValue).Count > 0, Timeout, message);
+            PortalPageManager.WaitUntil(driver, _ => findCell().FindElements(PortalFormElementsLocators.LookupValue).Count > 0, Timeout, message);
         }
 
         private static IWebElement FindCellBeingSearched(IWebDriver driver)

@@ -84,19 +84,19 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             {
                 // A field's control (a PCF) can render after its cell, e.g. right after a dialog opens; until then the
                 // cell does not show whether it is a lookup, an option set or a text field.
-                if (!WaitForField(driver, field, HasValueControl, RenderTimeout))
+                if (!WaitForField(driver, field, HasValueControl, RenderTimeout, editable: true))
                     throw new NoSuchElementException($"The '{field}' field shows no control to enter a value into.");
 
-                var cell = FindField(driver, field);
+                var cell = FindEditableField(driver, field);
                 var isDate = cell.FindElements(PortalFormElementsLocators.DateInput).Count > 0;
                 try
                 {
-                    SetValue(driver, cell, value);
+                    SetValue(driver, cell, value, () => FindEditableField(driver, field));
                 }
                 catch (StaleElementReferenceException) when (isDate)
                 {
                     // The form of a dialog can render again while the calendar opens, which leaves the field's cell stale.
-                    SetValue(driver, FindField(driver, field), value);
+                    SetValue(driver, FindEditableField(driver, field), value, () => FindEditableField(driver, field));
                 }
 
                 return true;
@@ -107,10 +107,10 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         {
             return Client.Execute(Client.GetNoRetryOptions($"Search Portal Lookup: {field}"), driver =>
             {
-                if (!WaitForField(driver, field, cell => cell.FindElements(PortalFormElementsLocators.LookupControl).Count > 0, RenderTimeout))
+                if (!WaitForField(driver, field, cell => cell.FindElements(PortalFormElementsLocators.LookupControl).Count > 0, RenderTimeout, editable: true))
                     throw new NoSuchElementException($"The '{field}' field is not a lookup.");
 
-                PortalLookupControl.Search(driver, FindField(driver, field), text);
+                PortalLookupControl.Search(driver, FindEditableField(driver, field), text);
                 return true;
             });
         }
@@ -275,6 +275,40 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         }
 
         /// <summary>
+        /// Finds a field to enter a value into. A form can show an attribute twice, e.g. in its header and in its body, and a
+        /// header copy can be locked; the copy with an editable control is preferred, otherwise the first one is found.
+        /// </summary>
+        /// <returns>The form cell of the field.</returns>
+        internal static IWebElement FindEditableField(IWebDriver driver, string labelOrName)
+        {
+            return PortalPageManager.WaitUntil(
+                driver,
+                d => PreferEditable(GetFormScope(d).FindElements(PortalFormElementsLocators.FieldCell(labelOrName))),
+                RenderTimeout,
+                $"The field '{labelOrName}' was not found on the form.");
+        }
+
+        private static IWebElement TryFindEditableField(IWebDriver driver, string labelOrName)
+        {
+            return PreferEditable(GetFormScope(driver).FindElements(PortalFormElementsLocators.FieldCell(labelOrName)));
+        }
+
+        private static IWebElement PreferEditable(IReadOnlyCollection<IWebElement> cells)
+        {
+            return cells.FirstOrDefault(IsEditable) ?? cells.FirstOrDefault();
+        }
+
+        private static bool IsEditable(IWebElement cell)
+        {
+            return !IsReadOnly(cell)
+                && (cell.FindElements(PortalFormElementsLocators.LookupInput).Count > 0
+                || cell.FindElements(PortalFormElementsLocators.LookupRemove).Count > 0
+                || cell.FindElements(PortalFormElementsLocators.OptionSetInput).Count > 0
+                || cell.FindElements(PortalFormElementsLocators.DateInput).Count > 0
+                || cell.FindElements(PortalFormElementsLocators.TextInput).Count > 0);
+        }
+
+        /// <summary>
         /// Gets a value indicating whether a field is marked as required.
         /// </summary>
         internal static bool IsRequired(IWebElement cell)
@@ -315,11 +349,12 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         /// <param name="driver">The web driver.</param>
         /// <param name="cell">The form cell of the field.</param>
         /// <param name="value">The value; for lookups the search text (e.g. the record name).</param>
-        internal static void SetValue(IWebDriver driver, IWebElement cell, string value)
+        /// <param name="findCell">Finds the cell again; a lookup waits for its value in the cell as found anew, because the form can render again once the value is chosen.</param>
+        internal static void SetValue(IWebDriver driver, IWebElement cell, string value, Func<IWebElement> findCell = null)
         {
             if (cell.FindElements(PortalFormElementsLocators.LookupControl).Count > 0)
             {
-                PortalLookupControl.SetValue(driver, cell, value);
+                PortalLookupControl.SetValue(driver, cell, value, findCell ?? (() => cell));
                 return;
             }
 
@@ -345,10 +380,10 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
 
         // Finds the field first, so that a missing field fails with its own message rather than as a state that was not
         // reached, then waits for its state, looking the field up again when it re-renders.
-        private static bool WaitForField(IWebDriver driver, string field, Func<IWebElement, bool> state, TimeSpan timeout)
+        private static bool WaitForField(IWebDriver driver, string field, Func<IWebElement, bool> state, TimeSpan timeout, bool editable = false)
         {
             FindField(driver, field);
-            return PortalPageManager.WaitFor(driver, () => TryFindField(driver, field) is { } cell && state(cell), timeout);
+            return PortalPageManager.WaitFor(driver, () => (editable ? TryFindEditableField(driver, field) : TryFindField(driver, field)) is { } cell && state(cell), timeout);
         }
 
         private static ISearchContext GetFormScope(IWebDriver driver)

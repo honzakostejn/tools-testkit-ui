@@ -270,7 +270,7 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         }
 
         /// <summary>
-        /// Sets the value of a text, multi-line text, lookup or option set field.
+        /// Sets the value of a text, multi-line text, lookup, option set or date field.
         /// </summary>
         /// <param name="driver">The web driver.</param>
         /// <param name="cell">The form cell of the field.</param>
@@ -286,6 +286,12 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             if (cell.FindElements(PortalFormElementsLocators.OptionSetInput).Count > 0)
             {
                 SetOptionSetValue(driver, cell, value);
+                return;
+            }
+
+            if (cell.FindElements(PortalFormElementsLocators.DateInput).Count > 0)
+            {
+                PortalDatePicker.Pick(driver, cell, value);
                 return;
             }
 

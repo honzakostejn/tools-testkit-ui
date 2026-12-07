@@ -43,6 +43,13 @@ namespace TALXIS.TestKit.Selectors
             public static string LookupRemove = "Portal_Form_LookupRemove";
             public static string LookupInput = "Portal_Form_LookupInput";
             public static string LookupSuggestions = "Portal_Form_LookupSuggestions";
+            public static string DateInput = "Portal_Form_DateInput";
+            public static string Calendar = "Portal_Form_Calendar";
+            public static string CalendarPickerHeader = "Portal_Form_CalendarPickerHeader";
+            public static string CalendarPickerNavigation = "Portal_Form_CalendarPickerNavigation";
+            public static string CalendarPickerItems = "Portal_Form_CalendarPickerItems";
+            public static string CalendarDaysOfShownMonth = "Portal_Form_CalendarDaysOfShownMonth";
+            public static string CalendarSelectedDay = "Portal_Form_CalendarSelectedDay";
             public static string TextInput = "Portal_Form_TextInput";
             public static string ValueInput = "Portal_Form_ValueInput";
             public static string OptionSetInput = "Portal_Form_OptionSetInput";
@@ -156,6 +163,13 @@ namespace TALXIS.TestKit.Selectors
             { "Portal_Form_HeaderTitle", "[class*='FormPage_formHeader'] .ms-Persona-primaryText" },
             { "Portal_Form_LookupValue", ".talxis__lookupControl button[data-entity]" },
             { "Portal_Form_LookupInput", "input.ms-BasePicker-input" },
+            { "Portal_Form_DateInput", "input[id^='DatePicker']" },
+            { "Portal_Form_Calendar", ".ms-DatePicker-callout" },
+            { "Portal_Form_CalendarPickerHeader", "[class*='monthPickerWrapper'] button[class*='currentItemButton']" },
+            { "Portal_Form_CalendarPickerNavigation", "[class*='monthPickerWrapper'] button[class*='navigationButton']" },
+            { "Portal_Form_CalendarPickerItems", "[class*='monthPickerWrapper'] button[class*='itemButton']" },
+            { "Portal_Form_CalendarDaysOfShownMonth", "td[class*='dayCell']:not([class*='dayOutsideNavigatedMonth']) button[class*='dayButton']" },
+            { "Portal_Form_CalendarSelectedDay", "td[class*='daySelected'] button[class*='dayButton']" },
             { "Portal_Form_TextInput", "textarea, input.ms-TextField-field" },
             { "Portal_Form_ValueInput", "textarea, input.ms-TextField-field, input.ms-ComboBox-Input" },
             { "Portal_Form_OptionSetInput", "input.ms-ComboBox-Input" },

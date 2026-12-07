@@ -26,7 +26,7 @@ namespace TALXIS.TestKit.Selectors
         public bool IsTabSelected(string tab) => _formManager.IsTabSelected(tab).Value;
 
         /// <inheritdoc/>
-        /// <remarks>Sets text fields, option sets (by the option's label) and lookups; date fields are not supported yet.</remarks>
+        /// <remarks>Sets text fields, option sets (by the option's label), lookups and date fields (the value is yyyy-MM-dd).</remarks>
         public void SetValue(string field, string value) => _formManager.SetValue(field, value);
 
         /// <inheritdoc/>

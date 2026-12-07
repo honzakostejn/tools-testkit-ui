@@ -44,6 +44,13 @@ namespace TALXIS.TestKit.Selectors.DTO.Locators
         internal static By LookupRemove => By.XPath(PortalElements.Xpath[PortalReference.Form.LookupRemove]);
         internal static By LookupInput => By.CssSelector(PortalElements.Css[PortalReference.Form.LookupInput]);
         internal static By LookupSuggestions => By.XPath(PortalElements.Xpath[PortalReference.Form.LookupSuggestions]);
+        internal static By DateInput => By.CssSelector(PortalElements.Css[PortalReference.Form.DateInput]);
+        internal static By Calendar => By.CssSelector(PortalElements.Css[PortalReference.Form.Calendar]);
+        internal static By CalendarPickerHeader => By.CssSelector(PortalElements.Css[PortalReference.Form.CalendarPickerHeader]);
+        internal static By CalendarPickerNavigation => By.CssSelector(PortalElements.Css[PortalReference.Form.CalendarPickerNavigation]);
+        internal static By CalendarPickerItems => By.CssSelector(PortalElements.Css[PortalReference.Form.CalendarPickerItems]);
+        internal static By CalendarDaysOfShownMonth => By.CssSelector(PortalElements.Css[PortalReference.Form.CalendarDaysOfShownMonth]);
+        internal static By CalendarSelectedDay => By.CssSelector(PortalElements.Css[PortalReference.Form.CalendarSelectedDay]);
         internal static By TextInput => By.CssSelector(PortalElements.Css[PortalReference.Form.TextInput]);
         internal static By ValueInput => By.CssSelector(PortalElements.Css[PortalReference.Form.ValueInput]);
         internal static By OptionSetInput => By.CssSelector(PortalElements.Css[PortalReference.Form.OptionSetInput]);

@@ -19,6 +19,7 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
     {
         private const int SignInAttempts = 2;
         private const int OneTimeCodeAttempts = 3;
+        private const string HasUserPrincipalNameScript = "return !!window.TALXIS?.Portal?.User?.getUserPrincipalName?.();";
         private static readonly TimeSpan LoginTimeout = TimeSpan.FromSeconds(60);
         private static readonly TimeSpan SignInTimeout = TimeSpan.FromSeconds(90);
         private static readonly TimeSpan OneTimeCodeGrace = TimeSpan.FromSeconds(5);
@@ -59,8 +60,14 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
 
             // The portal redirects to the sign-in page once its MSAL client has loaded. The B2C page renders its form before
             // its scripts are ready: typing or clicking before then is refused or does not submit the form.
-            var wait = new WebDriverWait(driver, LoginTimeout) { Message = "Neither the B2C (Azure AD B2C) nor the B2B (Microsoft Entra ID) sign-in page was displayed. Is the browser already signed in?" };
-            wait.Until(d => IsB2BSignIn(d) || IsB2CSignIn(d));
+            // A browser that keeps its profile can still be signed in, and the portal then loads without redirecting.
+            var wait = new WebDriverWait(driver, LoginTimeout) { Message = "Neither the B2C (Azure AD B2C) nor the B2B (Microsoft Entra ID) sign-in page was displayed, and the portal did not load signed in." };
+            wait.Until(d => IsB2BSignIn(d) || IsB2CSignIn(d) || IsSignedIn(d, portalUrl));
+
+            if (IsSignedIn(driver, portalUrl))
+            {
+                return true;
+            }
 
             if (IsB2CSignIn(driver))
             {
@@ -80,6 +87,13 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             {
                 return false;
             }
+        }
+
+        // The portal fills in the user principal name of a signed-in user shortly after the page loads and leaves it undefined for a visitor.
+        private static bool IsSignedIn(IWebDriver driver, Uri portalUrl)
+        {
+            return new Uri(driver.Url).Host == portalUrl.Host
+                && (bool)((IJavaScriptExecutor)driver).ExecuteScript(HasUserPrincipalNameScript);
         }
 
         // Any page of the B2B sign-in: a sign-in that starts again can land on a later one than the email.

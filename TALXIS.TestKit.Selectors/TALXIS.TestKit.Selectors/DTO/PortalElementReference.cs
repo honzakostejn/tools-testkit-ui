@@ -231,7 +231,8 @@ namespace TALXIS.TestKit.Selectors
             { "Portal_Form_FieldCell", ".//" + Cell + CellMatch + "[not(.//" + Cell + CellMatch + ")]" },
             { "Portal_Form_LockIcon", ".//i[contains(@class, 'TALXIS__form__cell__lockIcon') and not(contains(@class, 'TALXIS__form__cell__lockIcon--hidden'))]" },
             { "Portal_Form_LookupRemove", ".//button[.//i[@data-icon-name='Cancel']]" },
-            { "Portal_Form_LookupSuggestions", "//div[contains(@class, 'TALXIS__tag-picker__suggestions')]//button[@role='option']" },
+            { "Portal_Form_LookupSuggestions", "//div[contains(@class, 'TALXIS__tag-picker__suggestions')]//button[@role='option']"
+                + "|//*[@role='menuitem'][.//div[contains(@class, 'TALXIS__tag-picker__suggestions__wrapper')]]" },
             { "Portal_Form_OptionSetOption", "//button[contains(@class, 'ms-ComboBox-option') and @title=[LABEL]]" },
 
             // App switcher: the dialog that lists the apps; an app's tile is a card whose title is the app's name.

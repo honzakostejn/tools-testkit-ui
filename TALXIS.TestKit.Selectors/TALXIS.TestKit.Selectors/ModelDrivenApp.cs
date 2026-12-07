@@ -22,6 +22,8 @@ namespace TALXIS.TestKit.Selectors
         public ModelDrivenSubGrid SubGrid => new ModelDrivenSubGrid(_xrmApp);
         public ModelDrivenDialogs Dialogs => new ModelDrivenDialogs(_xrmApp);
         public ModelDrivenDatasetGrid DatasetGrid => new ModelDrivenDatasetGrid();
+        public ModelDrivenGrid Grid => new ModelDrivenGrid(_xrmApp);
+        public ModelDrivenLookup Lookup => new ModelDrivenLookup(_xrmApp);
 
         ILogin IAppUnderTest.Login => Login;
         INavigation IAppUnderTest.Navigation => Navigation;
@@ -30,6 +32,8 @@ namespace TALXIS.TestKit.Selectors
         ISubGrid IAppUnderTest.SubGrid => SubGrid;
         IDialogs IAppUnderTest.Dialogs => Dialogs;
         IDatasetGrid IAppUnderTest.DatasetGrid => DatasetGrid;
+        IGrid IAppUnderTest.Grid => Grid;
+        ILookup IAppUnderTest.Lookup => Lookup;
 
         internal static NotSupportedException NotSupported(string operation) =>
             new NotSupportedException($"{operation} is only supported in a TALXIS Portal, not in a model-driven app.");

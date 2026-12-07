@@ -39,5 +39,14 @@ namespace TALXIS.TestKit.Selectors
 
         /// <summary>Gets the field-bound dataset grid (e.g. the TALXIS VirtualDataset control).</summary>
         IDatasetGrid DatasetGrid { get; }
+
+        /// <summary>
+        /// Gets the grid of the open view page: in a model-driven app the grid of the view, in a TALXIS Portal the list of the
+        /// view page. A grid on a form is a subgrid and is reached with <see cref="SubGrid"/>.
+        /// </summary>
+        IGrid Grid { get; }
+
+        /// <summary>Gets the lookup controls of the open page, on a form or on a dialog.</summary>
+        ILookup Lookup { get; }
     }
 }

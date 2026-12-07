@@ -2,7 +2,6 @@
 {
     using FluentAssertions;
     using Reqnroll;
-    using TALXIS.TestKit.Selectors.Browser;
 
     /// <summary>
     /// Step bindings related to grids.
@@ -18,7 +17,7 @@
         [When(@"I open the (\d+(?:(?:st)|(?:nd)|(?:rd)|(?:th))) record in the grid")]
         public static void WhenIOpenTheRecordAtPositionInTheGrid(int index)
         {
-            XrmApp.Grid.OpenRecord(index);
+            App.Grid.OpenRecord(index);
         }
 
         /// <summary>
@@ -98,9 +97,7 @@
         [When(@"I search for '(.*)' in the grid")]
         public static void WhenISearchForInTheGrid(string searchString)
         {
-            XrmApp.Grid.Search(searchString);
-
-            Driver.WaitForTransaction();
+            App.Grid.Search(searchString);
         }
 
         private static void HighlightRowByAlias(string alias)

@@ -131,7 +131,8 @@ name the kind of app can run against either. Set the kind of app at the URL with
 ```
 
 `target` is `ModelDrivenApp` (the default, so projects without it keep working) or `Portal`. The login, navigation,
-tab, field, subgrid, command, dialog and record access steps act on the configured target;
+tab, field, subgrid, command, dialog, record access, grid search and open, and lookup search and open steps act on the
+configured target;
 [Steps by app](#Steps-by-app) lists the kinds of app each step acts on.
 
 ```gherkin
@@ -159,7 +160,7 @@ Scenario: A customer can read their invoices
 
 #### TALXIS Portal
 
-The navigation, tab, field, subgrid, command and dialog steps also work on a TALXIS Portal (signed in with
+The navigation, tab, field, subgrid, command, dialog, grid and lookup steps also work on a TALXIS Portal (signed in with
 `I am logged in as '<alias>'` or `I am logged in to the portal as '<alias>'`, which signs in once more when Azure AD
 B2C does not return to the portal, e.g. after its own error), with what the portal renders:
 
@@ -168,6 +169,16 @@ B2C does not return to the portal, e.g. after its own error), with what the port
 - Tabs by their label without the `#Icon#` prefix, or by their name. Fields by their label or logical name; while a
   form dialog is open, fields are looked up on the dialog. `I enter '<value>' into the '<field>' field on the form` (or
   `on the dialog`) sets text fields, option sets (by the option's label) and lookups; date fields are not supported yet.
+- The list of a view page (e.g. Aktivní of the organizations) is the grid of the grid steps. `I search for '<text>' in
+  the grid` enters the text as one input and submits it, once the list shows records, and returns once the list has
+  searched the columns the view shows. `I open the record at position '<n>' in the grid` clicks the link in the first
+  column of the row at position n and waits for the record page. The ordinal form (`I open the 2nd record in the grid`)
+  means the same record as position '1'. Positions in the grid and lookup steps are zero-based, on a model-driven app
+  and on a portal.
+- A lookup field of the form (a tag picker) is searched with `I search for '<text>' in the '<field>' lookup`, which clears
+  the value the lookup holds and types the text; an empty text only lists the suggestions. `I open the record at
+  position '<n>' in the lookup` takes the suggestion at position n of the lookup that was searched and waits until the
+  field holds a value.
 - Subgrids by their control name. A command is found by its label, button id, command id, or, when it only shows an
   icon, by the icon's file name (`'download.svg'`). Commands for one selected record (an enable rule with a selection
   count of 1..1) are rendered on each record's row; the steps look for them on the rows of the selected records (all
@@ -339,23 +350,23 @@ The kinds of app each step acts on, worked out from the step bindings (a test ke
 | `When I apply a search filter using the filter '(.*)'` | ✓ | – |
 | `When I search globally using the filter '(.*)'` | ✓ | – |
 | `When I open a record from global search on the entity '(.*)' in the position of '(.*)'` | ✓ | – |
-| `When I open the record at position '(\d+)' in the grid` | ✓ | – |
-| `When I open the (\d+(?:(?:st)\|(?:nd)\|(?:rd)\|(?:th))) record in the grid` | ✓ | – |
+| `When I open the record at position '(\d+)' in the grid` | ✓ | ✓ |
+| `When I open the (\d+(?:(?:st)\|(?:nd)\|(?:rd)\|(?:th))) record in the grid` | ✓ | ✓ |
 | `When I clear the search in the grid` | ✓ | – |
 | `When I sort the '(.*)' column in the grid using the '(.*)' option` | ✓ | – |
 | `When I switch to the '(.*)' view in the grid` | ✓ | – |
 | `When I select '(.*)' from the grid` | ✓ | – |
 | `Then the grid should contain '(.*)'` | ✓ | – |
 | `When I select the following records from the grid` | ✓ | – |
-| `When I search for '(.*)' in the grid` | ✓ | – |
+| `When I search for '(.*)' in the grid` | ✓ | ✓ |
 | `Given I am logged in to the '(.*)' app as '(.*)'` | ✓ | ✓ |
 | `Given I am logged in as '(.*)'` | ✓ | ✓ |
 | `When I select '([^']+)' in the lookup dialog` | ✓ | – |
 | `When I click Add in the lookup dialog` | ✓ | – |
 | `When I click the new button in the lookup` | ✓ | – |
-| `When I open the record at position '(\d+)' in the lookup` | ✓ | – |
-| `When I open the (\d+(?:(?:st)\|(?:nd)\|(?:rd)\|(?:th))) record in the lookup` | ✓ | – |
-| `When I search for '(.*)' in the '(.*)' lookup` | ✓ | – |
+| `When I open the record at position '(\d+)' in the lookup` | ✓ | ✓ |
+| `When I open the (\d+(?:(?:st)\|(?:nd)\|(?:rd)\|(?:th))) record in the lookup` | ✓ | ✓ |
+| `When I search for '(.*)' in the '(.*)' lookup` | ✓ | ✓ |
 | `When I select the related '(.*)' entity in the lookup` | ✓ | – |
 | `When I switch to the '(.*)' view in the lookup` | ✓ | – |
 | `Then I should see only the following records in the '(.*)' lookup` | ✓ | – |

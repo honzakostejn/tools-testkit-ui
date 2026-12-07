@@ -44,6 +44,7 @@ namespace TALXIS.TestKit.Selectors.DTO.Locators
         internal static By LookupRemove => By.XPath(PortalElements.Xpath[PortalReference.Form.LookupRemove]);
         internal static By LookupInput => By.CssSelector(PortalElements.Css[PortalReference.Form.LookupInput]);
         internal static By LookupSuggestions => By.XPath(PortalElements.Xpath[PortalReference.Form.LookupSuggestions]);
+        internal static By CellOfControl => By.XPath(PortalElements.Xpath[PortalReference.Form.CellOfControl]);
         internal static By DateInput => By.CssSelector(PortalElements.Css[PortalReference.Form.DateInput]);
         internal static By Calendar => By.CssSelector(PortalElements.Css[PortalReference.Form.Calendar]);
         internal static By CalendarPickerHeader => By.CssSelector(PortalElements.Css[PortalReference.Form.CalendarPickerHeader]);
@@ -108,6 +109,9 @@ namespace TALXIS.TestKit.Selectors.DTO.Locators
         internal static By MenuCommand => By.CssSelector(PortalElements.Css[PortalReference.Grid.MenuCommand]);
         internal static By CommandIcon => By.CssSelector(PortalElements.Css[PortalReference.Grid.CommandIcon]);
         internal static By CommandsLoading => By.CssSelector(PortalElements.Css[PortalReference.Grid.CommandsLoading]);
+        internal static By ListSearchInput => By.CssSelector(PortalElements.Css[PortalReference.Grid.ListSearchInput]);
+        internal static By ListRow(int index) => By.CssSelector(PortalElements.Css[PortalReference.Grid.ListRows].Replace("[INDEX]", index.ToString()));
+        internal static By RecordLink => By.CssSelector(PortalElements.Css[PortalReference.Grid.RecordLink]);
     }
 
     internal static class PortalAppSwitcherElementsLocators

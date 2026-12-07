@@ -33,7 +33,7 @@
         [When(@"I open the (\d+(?:(?:st)|(?:nd)|(?:rd)|(?:th))) record in the lookup")]
         public static void WhenIOpenTheRecordAtPositionInTheLookup(int index)
         {
-            XrmApp.Lookup.OpenRecord(index);
+            App.Lookup.OpenRecord(index);
         }
 
         /// <summary>
@@ -49,7 +49,7 @@
                 throw new ArgumentNullException(nameof(control));
             }
 
-            XrmApp.Lookup.SearchInLookup(searchCriteria, control);
+            App.Lookup.SearchInLookup(searchCriteria, control);
         }
 
         /// <summary>

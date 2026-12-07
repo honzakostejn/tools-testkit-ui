@@ -23,6 +23,8 @@ namespace TALXIS.TestKit.Selectors
         public PortalSubGrid SubGrid => new PortalSubGrid(_client);
         public PortalDialogs Dialogs => new PortalDialogs(_client);
         public PortalDatasetGrid DatasetGrid => new PortalDatasetGrid(_client);
+        public PortalGrid Grid => new PortalGrid(_client);
+        public PortalLookup Lookup => new PortalLookup(_client);
 
         ILogin IAppUnderTest.Login => Login;
         INavigation IAppUnderTest.Navigation => Navigation;
@@ -31,6 +33,8 @@ namespace TALXIS.TestKit.Selectors
         ISubGrid IAppUnderTest.SubGrid => SubGrid;
         IDialogs IAppUnderTest.Dialogs => Dialogs;
         IDatasetGrid IAppUnderTest.DatasetGrid => DatasetGrid;
+        IGrid IAppUnderTest.Grid => Grid;
+        ILookup IAppUnderTest.Lookup => Lookup;
 
         /// <summary>
         /// Waits until the portal has loaded (or waits for input in a dialog), failing fast when it shows an error.

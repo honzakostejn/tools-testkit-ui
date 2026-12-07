@@ -43,6 +43,7 @@ namespace TALXIS.TestKit.Selectors
             public static string LookupRemove = "Portal_Form_LookupRemove";
             public static string LookupInput = "Portal_Form_LookupInput";
             public static string LookupSuggestions = "Portal_Form_LookupSuggestions";
+            public static string CellOfControl = "Portal_Form_CellOfControl";
             public static string DateInput = "Portal_Form_DateInput";
             public static string Calendar = "Portal_Form_Calendar";
             public static string CalendarPickerHeader = "Portal_Form_CalendarPickerHeader";
@@ -102,6 +103,9 @@ namespace TALXIS.TestKit.Selectors
             public static string MenuCommand = "Portal_Grid_MenuCommand";
             public static string CommandIcon = "Portal_Grid_CommandIcon";
             public static string CommandsLoading = "Portal_Grid_CommandsLoading";
+            public static string ListSearchInput = "Portal_Grid_ListSearchInput";
+            public static string ListRows = "Portal_Grid_ListRows";
+            public static string RecordLink = "Portal_Grid_RecordLink";
         }
 
         public static class AppSwitcher
@@ -210,6 +214,11 @@ namespace TALXIS.TestKit.Selectors
             { "Portal_Grid_MenuCommand", ".ms-ContextualMenu [data-command]" },
             { "Portal_Grid_CommandIcon", "svg[data-src], img[src]" },
             { "Portal_Grid_CommandsLoading", ".ms-Shimmer-container" },
+            // The list of a view page: its search is the only text field of the page's command bar, and its rows are the
+            // ones of the center columns, numbered from 0 in the order shown (the pinned columns repeat the rows).
+            { "Portal_Grid_ListSearchInput", "main.TALXIS__portal__content > section.TALXIS__portal__view-page .TALXIS__command-bar input.ms-TextField-field" },
+            { "Portal_Grid_ListRows", "main.TALXIS__portal__content > section.TALXIS__portal__view-page .ag-center-cols-container .ag-row[row-index='[INDEX]']" },
+            { "Portal_Grid_RecordLink", "a.ms-Link" },
 
             // Login (the Azure AD B2C local-account sign-in page)
             { "Portal_Login_B2C_SignInName", "#signInName" },
@@ -237,6 +246,7 @@ namespace TALXIS.TestKit.Selectors
             { "Portal_Form_LookupRemove", ".//button[.//i[@data-icon-name='Cancel']]" },
             { "Portal_Form_LookupSuggestions", "//div[contains(@class, 'TALXIS__tag-picker__suggestions')]//button[@role='option']"
                 + "|//*[@role='menuitem'][.//div[contains(@class, 'TALXIS__tag-picker__suggestions__wrapper')]]" },
+            { "Portal_Form_CellOfControl", "./ancestor::" + Cell + "[1]" },
             { "Portal_Form_OptionSetOption", "//button[contains(@class, 'ms-ComboBox-option') and @title=[LABEL]]" },
 
             // App switcher: the dialog that lists the apps; an app's tile is a card whose title is the app's name.

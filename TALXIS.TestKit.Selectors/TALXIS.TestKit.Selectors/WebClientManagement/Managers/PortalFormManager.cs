@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using OpenQA.Selenium;
 using TALXIS.TestKit.Selectors.Browser;
@@ -87,6 +88,30 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
                     throw new NoSuchElementException($"The '{field}' field shows no control to enter a value into.");
 
                 SetValue(driver, FindField(driver, field), value);
+                return true;
+            });
+        }
+
+        internal BrowserCommandResult<bool> SearchLookup(string field, string text)
+        {
+            return Client.Execute(Client.GetNoRetryOptions($"Search Portal Lookup: {field}"), driver =>
+            {
+                if (!WaitForField(driver, field, cell => cell.FindElements(PortalFormElementsLocators.LookupControl).Count > 0, RenderTimeout))
+                    throw new NoSuchElementException($"The '{field}' field is not a lookup.");
+
+                PortalLookupControl.Search(driver, FindField(driver, field), text);
+                return true;
+            });
+        }
+
+        internal BrowserCommandResult<bool> TakeLookupSuggestion(int position)
+        {
+            if (position < 1)
+                throw new ArgumentOutOfRangeException(nameof(position), position, "A TALXIS Portal counts the positions of records from 1.");
+
+            return Client.Execute(Client.GetNoRetryOptions($"Take Portal Lookup Suggestion: {position}"), driver =>
+            {
+                PortalLookupControl.TakeSuggestion(driver, position);
                 return true;
             });
         }
@@ -283,7 +308,7 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         {
             if (cell.FindElements(PortalFormElementsLocators.LookupControl).Count > 0)
             {
-                SetLookupValue(driver, cell, value);
+                PortalLookupControl.SetValue(driver, cell, value);
                 return;
             }
 
@@ -330,31 +355,6 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         {
             return element.GetAttribute("data-id") == PortalTabElementsLocators.TabIdPrefix + labelOrName
                 || PortalPageManager.NormalizeText(element.Text) == labelOrName;
-        }
-
-        private static void SetLookupValue(IWebDriver driver, IWebElement cell, string value)
-        {
-            // A single-value lookup only shows its search input when it is empty.
-            foreach (var removeButton in cell.FindElements(PortalFormElementsLocators.LookupRemove))
-                ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].click();", removeButton);
-
-            PortalPageManager.WaitUntil(driver, _ => cell.FindElement(PortalFormElementsLocators.LookupInput), RenderTimeout, $"The lookup offered no search for '{value}'.")
-                .SendKeys(value);
-
-            // Lookups may display another column than the searched name (e.g. a record number), so prefer a suggestion
-            // showing the value and otherwise take the only suggestion. Several suggestions without the value may still
-            // be those of a shorter search, so wait for the search to narrow them down.
-            PortalPageManager.WaitUntil(
-                driver,
-                d =>
-                {
-                    var options = d.FindElements(PortalFormElementsLocators.LookupSuggestions).Where(o => o.Displayed && !string.IsNullOrWhiteSpace(o.Text)).ToList();
-                    return options.FirstOrDefault(o => o.Text.Contains(value, StringComparison.Ordinal)) ?? (options.Count == 1 ? options[0] : null);
-                },
-                RenderTimeout,
-                $"No record matching '{value}' was suggested in the lookup.").Click();
-
-            PortalPageManager.WaitUntil(driver, _ => cell.FindElements(PortalFormElementsLocators.LookupValue).Count > 0, RenderTimeout, $"The lookup did not take the record matching '{value}'.");
         }
 
         private static void SetOptionSetValue(IWebDriver driver, IWebElement cell, string value)

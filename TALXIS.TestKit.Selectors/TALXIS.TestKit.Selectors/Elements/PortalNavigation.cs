@@ -21,6 +21,10 @@ namespace TALXIS.TestKit.Selectors
         public void OpenPage(string label) => _navigationManager.OpenPage(label);
 
         /// <inheritdoc/>
+        /// <remarks>Only the vertical navigation shows its items in groups.</remarks>
+        public void NavigateToSubArea(string group, string subArea) => _navigationManager.NavigateToSubArea(group, subArea);
+
+        /// <inheritdoc/>
         public bool IsSubAreaShown(string label, bool shown) => _navigationManager.IsSubAreaShown(label, shown).Value;
 
         /// <inheritdoc/>

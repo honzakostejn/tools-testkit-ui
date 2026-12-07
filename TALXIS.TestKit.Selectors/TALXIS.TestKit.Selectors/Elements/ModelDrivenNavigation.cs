@@ -19,6 +19,9 @@ namespace TALXIS.TestKit.Selectors
         public void OpenPage(string label) => _xrmApp.Navigation.OpenSubArea(label);
 
         /// <inheritdoc/>
+        public void NavigateToSubArea(string group, string subArea) => _xrmApp.Navigation.NavigateToSubArea(group, subArea);
+
+        /// <inheritdoc/>
         public bool IsSubAreaShown(string label, bool shown) => shown
             ? _xrmApp.Navigation.GetSubAreaElement(label) is { Displayed: true }
             : !_xrmApp.Navigation.IsSubAreaVisible(label);

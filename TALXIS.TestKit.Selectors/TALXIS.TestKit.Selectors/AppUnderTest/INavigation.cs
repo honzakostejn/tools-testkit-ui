@@ -15,6 +15,14 @@ namespace TALXIS.TestKit.Selectors
         void OpenPage(string label);
 
         /// <summary>
+        /// Opens a page by clicking its navigation item in a group of the navigation, for the pages whose labels several
+        /// groups share, and waits until it has loaded.
+        /// </summary>
+        /// <param name="group">The group's label.</param>
+        /// <param name="subArea">The item's label.</param>
+        void NavigateToSubArea(string group, string subArea);
+
+        /// <summary>
         /// Checks whether a navigation item is shown; when <paramref name="shown"/> is false, that it disappears and stays
         /// gone (a TALXIS Portal hides items with scripts after the page has loaded).
         /// </summary>

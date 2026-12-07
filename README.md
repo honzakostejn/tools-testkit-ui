@@ -149,6 +149,9 @@ Scenario: A customer can read their invoices
   `I am logged in to the portal as '<alias>'` keeps logging in to a portal.
 - `I open the '<page>' page from the navigation` opens a navigation item by its label: a portal's navigation item, or a
   subarea of the app's current area.
+  `I open the '<subarea>' sub area of the '<group>' group` opens the item of a group, for labels that several groups share
+  (the Adresář app has a `Všechny` page under both `Úkoly` and `Smlouvy`). A portal finds the group in its vertical
+  navigation.
 - `I select the '<command>' command` clicks a command of the page's command bar. A portal has several ribbons (global,
   homepage view, form, subgrid); the step acts on the ribbon of the page: the homepage view ribbon of a view page, the form
   ribbon of a record page. It finds a command by its label, button id, command id or icon file name.
@@ -375,7 +378,7 @@ The kinds of app each step acts on, worked out from the step bindings (a test ke
 | `When I open the sub area '(.*)' under the '(.*)' area` | ✓ | – |
 | `When I open global search` | ✓ | – |
 | `When I open the '(.*)' area` | ✓ | – |
-| `When I open the '(.*)' sub area of the '(.*)' group` | ✓ | – |
+| `When I open the '(.*)' sub area of the '(.*)' group` | ✓ | ✓ |
 | `When I open a quick create for the '(.*)' entity` | ✓ | – |
 | `When I sign out` | ✓ | – |
 | `Then I should see the '(.*)' area` | ✓ | – |

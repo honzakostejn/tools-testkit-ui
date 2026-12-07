@@ -129,6 +129,18 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             });
         }
 
+        internal BrowserCommandResult<bool> NavigateToSubArea(string group, string subArea)
+        {
+            return Client.Execute(Client.GetNoRetryOptions($"Open Portal Page: {subArea} of {group}"), driver =>
+            {
+                if (!PortalPageManager.WaitFor(driver, () => FindSubAreaOfGroup(driver, group, subArea) is { } item && !PortalPageManager.IsDisabled(item), NavigationTimeout))
+                    throw new NoSuchElementException($"The '{subArea}' subarea of the '{group}' group is not shown or not enabled.");
+
+                PortalPageManager.ClickWhenUnblocked(driver, () => FindSubAreaOfGroup(driver, group, subArea), NavigationTimeout, $"The '{subArea}' subarea of the '{group}' group");
+                return PortalPageManager.WaitForReady(driver, PageLoadTimeout, $"The '{subArea}' page did not finish loading.");
+            });
+        }
+
         internal BrowserCommandResult<bool> IsSubAreaShown(string label, bool shown)
         {
             return Client.Execute(Client.GetNoRetryOptions($"Is Portal Subarea Shown: {label}"), driver => shown
@@ -143,6 +155,30 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
                     driver,
                     () => FindSiteMapItem(driver, label) is { } item && PortalPageManager.IsDisabled(item) && item.GetAttribute("title") == message,
                     NavigationTimeout));
+        }
+
+        /// <summary>
+        /// Finds a navigation item of the vertical navigation by its label in a group. A group is a button that is followed
+        /// by the links of its subareas.
+        /// </summary>
+        /// <returns>The item, or null when it is not displayed.</returns>
+        internal static IWebElement FindSubAreaOfGroup(IWebDriver driver, string group, string subArea)
+        {
+            var inGroup = false;
+            foreach (var item in driver.FindElements(PortalNavigationElementsLocators.VerticalItems))
+            {
+                var text = PortalPageManager.NormalizeText(item.Text);
+                if (item.TagName == "button")
+                {
+                    inGroup = text == group;
+                    continue;
+                }
+
+                if (inGroup && item.Displayed && text == subArea)
+                    return item;
+            }
+
+            return null;
         }
 
         /// <summary>

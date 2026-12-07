@@ -47,7 +47,7 @@
         [When("I open the '(.*)' sub area of the '(.*)' group")]
         public static void WhenIOpenTheSubAreaOfTheGroup(string subAreaName, string groupName)
         {
-            XrmApp.Navigation.NavigateToSubArea(groupName, subAreaName);
+            App.Navigation.NavigateToSubArea(groupName, subAreaName);
         }
 
         /// <summary>

@@ -21,9 +21,13 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
 
         private const int MaxYearPageSteps = 50;
 
+        private const int MaxMonthClicks = 3;
+
         private static readonly TimeSpan CalendarTimeout = TimeSpan.FromSeconds(10);
 
         private static readonly TimeSpan PickerChangeTimeout = TimeSpan.FromSeconds(3);
+
+        private static readonly TimeSpan MonthShownTimeout = TimeSpan.FromSeconds(3);
 
         internal static void Pick(IWebDriver driver, IWebElement cell, string value)
         {
@@ -105,13 +109,21 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
 
         private static void ChooseMonth(IWebDriver driver, IWebElement calendar, DateTime date)
         {
+            for (var attempt = 0; attempt < MaxMonthClicks; attempt++)
+            {
+                if (ClickMonthAndWaitForIt(driver, calendar, date))
+                    return;
+            }
+
+            throw new NoSuchElementException($"The date picker did not show the month {date.Month} of {date.Year}.");
+        }
+
+        // A click on a month button does nothing while the calendar settles; clicking the chosen month again changes nothing.
+        private static bool ClickMonthAndWaitForIt(IWebDriver driver, IWebElement calendar, DateTime date)
+        {
             var monthIndex = date.Month - 1;
             FindPickerItems(calendar)[monthIndex].Click();
-            PortalPageManager.WaitUntil(
-                driver,
-                _ => ShowsMonth(calendar, monthIndex, DateTime.DaysInMonth(date.Year, date.Month)) ? calendar : null,
-                CalendarTimeout,
-                $"The date picker did not show the month {date.Month} of {date.Year}.");
+            return PortalPageManager.WaitFor(driver, () => ShowsMonth(calendar, monthIndex, DateTime.DaysInMonth(date.Year, date.Month)), MonthShownTimeout);
         }
 
         private static bool ShowsMonth(IWebElement calendar, int monthIndex, int dayCount)

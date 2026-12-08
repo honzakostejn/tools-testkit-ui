@@ -234,6 +234,22 @@
         }
 
         /// <summary>
+        /// Asserts that a field shows a value within a time, for a field that an asynchronous process sets after the form
+        /// has loaded. A portal form is reloaded between the checks.
+        /// </summary>
+        /// <param name="expectedValue">The expected value.</param>
+        /// <param name="fieldLabel">The field label.</param>
+        /// <param name="seconds">How long to wait for the value.</param>
+        [Then(@"I should be able to see a value of '(.*)' in the '(.*)' field within '(\d+)' seconds")]
+        public static void ThenIShouldBeAbleToSeeAValueInTheFieldWithinSeconds(string expectedValue, string fieldLabel, int seconds)
+        {
+            expectedValue = expectedValue.ReplaceTemplatedText(TestConfig.Parameters);
+
+            App.Entity.WaitForValue(fieldLabel, expectedValue, TimeSpan.FromSeconds(seconds), out var actualValue)
+                .Should().BeTrue(because: $"the '{fieldLabel}' field should show '{expectedValue}' within {seconds} seconds, but showed '{actualValue}'");
+        }
+
+        /// <summary>
         /// Asserts that a field is mandatory or optional.
         /// </summary>
         /// <param name="fieldLabel">The name of the field.</param>

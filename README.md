@@ -173,6 +173,10 @@ B2C does not return to the portal, e.g. after its own error), with what the port
 - Tabs by their label without the `#Icon#` prefix, or by their name. Fields by their label or logical name; while a
   form dialog is open, fields are looked up on the dialog. `I enter '<value>' into the '<field>' field on the form` (or
   `on the dialog`) sets text fields, option sets (by the option's label) and lookups; date fields are not supported yet.
+  `I should be able to see a value of '<value>' in the '<field>' field within '<n>' seconds` waits for a field that a
+  plugin sets after the form has loaded: it clicks the refresh command of the form's ribbon every few seconds until the
+  field shows the value. A portal finds the command by its id (`Mscrm.Modern.refreshCommand`). A model-driven app finds
+  it by its English label, `Refresh`, and this has not been run against a model-driven app.
 - The list of a view page (e.g. Aktivní of the organizations) is the grid of the grid steps. `I search for '<text>' in
   the grid` enters the text as one input and submits it, once the list shows records, and returns once the list has
   searched the columns the view shows. `I open the record at position '<n>' in the grid` clicks the link in the first
@@ -307,6 +311,7 @@ The kinds of app each step acts on, worked out from the step bindings (a test ke
 | `When I switch process to the '(.*)' process` | ✓ | – |
 | `Then the values of the fields should be as the following` | ✓ | ✓ |
 | `Then I should be able to see a value of '(.*)' in the '(.*)' field` | ✓ | ✓ |
+| `Then I should be able to see a value of '(.*)' in the '(.*)' field within '(\d+)' seconds` | ✓ | ✓ |
 | `Then the '(.*)' field should be (mandatory\|optional)` | ✓ | ✓ |
 | `Then I should be able to see a value of '(true\|false)' in the '(.*)' boolean (field\|header field)` | ✓ | – |
 | `Then I should be able to see a value of '(.*)' in the '(.*)' datetime (field\|header field)` | ✓ | – |

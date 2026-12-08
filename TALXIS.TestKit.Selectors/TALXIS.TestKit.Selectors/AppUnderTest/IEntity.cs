@@ -1,3 +1,5 @@
+using System;
+
 namespace TALXIS.TestKit.Selectors
 {
     /// <summary>
@@ -49,6 +51,17 @@ namespace TALXIS.TestKit.Selectors
         /// Portal form does not update itself.
         /// </summary>
         void Reload();
+
+        /// <summary>
+        /// Waits until a field shows a value, for a field that an asynchronous process sets after the form has loaded. A
+        /// TALXIS Portal form is refreshed between the checks.
+        /// </summary>
+        /// <param name="field">The field's label.</param>
+        /// <param name="value">The expected value, as <see cref="SetValue"/> takes it.</param>
+        /// <param name="timeout">How long to wait for the value.</param>
+        /// <param name="actual">The value the field showed at the last check.</param>
+        /// <returns>Whether the field showed the value within the time.</returns>
+        bool WaitForValue(string field, string value, TimeSpan timeout, out string actual);
 
         /// <summary>
         /// Gets the header title of the open record. A TALXIS Portal waits for the form to show one.

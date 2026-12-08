@@ -1,3 +1,4 @@
+using System;
 using TALXIS.TestKit.Selectors.Browser;
 using TALXIS.TestKit.Selectors.WebClientManagement;
 
@@ -10,6 +11,8 @@ namespace TALXIS.TestKit.Selectors
     public class PortalEntity : Element, IEntity
     {
         private const string RefreshCommand = "Mscrm.Modern.refreshCommand";
+        private static readonly TimeSpan ReloadInterval = TimeSpan.FromSeconds(3);
+
         private readonly PortalFormManager _formManager;
         private readonly PortalCommandBarManager _commandBarManager;
 
@@ -43,6 +46,24 @@ namespace TALXIS.TestKit.Selectors
         /// <remarks>Clicks the refresh command of the form's ribbon, which the ribbon shows in its overflow menu when the page
         /// is narrow. The form is refreshed in place, without loading the page again.</remarks>
         public void Reload() => _commandBarManager.ClickCommand(RefreshCommand);
+
+        /// <inheritdoc/>
+        /// <remarks>Refreshes the form between checks.</remarks>
+        public bool WaitForValue(string field, string value, TimeSpan timeout, out string actual)
+        {
+            var deadline = DateTime.UtcNow + timeout;
+            while (true)
+            {
+                actual = _formManager.GetValue(field, value, ReloadInterval).Value;
+                if (actual == value)
+                    return true;
+
+                if (DateTime.UtcNow >= deadline)
+                    return false;
+
+                Reload();
+            }
+        }
 
         /// <inheritdoc/>
         public string GetHeaderTitle() => _formManager.GetHeaderTitle(PortalFormManager.RenderTimeout).Value;

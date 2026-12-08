@@ -65,6 +65,24 @@ namespace TALXIS.TestKit.Selectors
             _xrmApp.CommandBar.ClickCommand(RefreshCommand);
             _xrmApp._client.Browser.Driver.WaitForTransaction();
         }
+
+        /// <inheritdoc/>
+        /// <remarks>Refreshes the form between checks. It has not been run against a model-driven app.</remarks>
+        public bool WaitForValue(string field, string value, TimeSpan timeout, out string actual)
+        {
+            var deadline = DateTime.UtcNow + timeout;
+            while (!HasValue(field, value, out actual))
+            {
+                if (DateTime.UtcNow >= deadline)
+                    return false;
+
+                System.Threading.Thread.Sleep(TimeSpan.FromSeconds(2));
+                Reload();
+            }
+
+            return true;
+        }
+
         /// <inheritdoc/>
         public bool IsFieldShown(string field, bool shown) =>
             _xrmApp.Entity.IsFieldVisible(_xrmApp.Entity.ResolveFieldLogicalName(field)) == shown;

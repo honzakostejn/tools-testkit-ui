@@ -28,6 +28,19 @@
         }
 
         /// <summary>
+        /// Enters a value into a cell of an editable subgrid.
+        /// </summary>
+        /// <param name="column">The column's header label or logical name.</param>
+        /// <param name="value">The value to enter.</param>
+        /// <param name="row">The text one of the row's cells shows.</param>
+        /// <param name="subGridName">The name of the subgrid.</param>
+        [When(@"I set the '(.*)' field to '(.*)' for '(.*)' in the '(.*)' subgrid")]
+        public static void WhenISetTheFieldForTheRowInTheSubgrid(string column, string value, string row, string subGridName)
+        {
+            App.SubGrid.SetCellValue(subGridName, row, column, value);
+        }
+
+        /// <summary>
         /// Clicks an inline command on the row of a previously created test record in a subgrid, as a user does, without
         /// selecting the record first (a grid can draw the highlight of a selected row over its commands). Only a TALXIS
         /// Portal renders commands on rows.

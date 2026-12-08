@@ -60,6 +60,16 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             });
         }
 
+        internal BrowserCommandResult<bool> SetCellValue(string row, string column, string value)
+        {
+            return Client.Execute(Client.GetNoRetryOptions($"Set Portal List Cell: {column} of {row}"), driver =>
+            {
+                var root = PortalPageManager.WaitUntil(driver, d => d.FindElements(PortalGridElementsLocators.ListRoot).FirstOrDefault(e => e.Displayed), LoadTimeout, "The page shows no list.");
+                PortalGridCell.SetValue(driver, root, row, column, value);
+                return true;
+            });
+        }
+
         private static IWebElement FindRow(IWebDriver driver, int index)
         {
             return driver.FindElements(PortalGridElementsLocators.ListRow(index)).FirstOrDefault(row => row.Displayed);

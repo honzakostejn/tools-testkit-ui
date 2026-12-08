@@ -22,6 +22,7 @@ namespace TALXIS.TestKit.Selectors
         {
             public static string HorizontalItems = "Portal_Navigation_HorizontalItems";
             public static string VerticalItems = "Portal_Navigation_VerticalItems";
+            public static string AreaItems = "Portal_Navigation_AreaItems";
         }
 
         public static class Tabs
@@ -89,6 +90,8 @@ namespace TALXIS.TestKit.Selectors
             public static string RowInteractiveContent = "Portal_Grid_RowInteractiveContent";
             public static string Headers = "Portal_Grid_Headers";
             public static string CellsOfColumn = "Portal_Grid_CellsOfColumn";
+            public static string CellOfColumn = "Portal_Grid_CellOfColumn";
+            public static string ListRoot = "Portal_Grid_ListRoot";
             public static string GroupHeaders = "Portal_Grid_GroupHeaders";
             public static string GroupHeaderCellsOfColumn = "Portal_Grid_GroupHeaderCellsOfColumn";
             public static string GroupHeaderOfCell = "Portal_Grid_GroupHeaderOfCell";
@@ -156,6 +159,7 @@ namespace TALXIS.TestKit.Selectors
             // Navigation
             { "Portal_Navigation_HorizontalItems", "[data-id^='sitemap-entity-']" },
             { "Portal_Navigation_VerticalItems", ".TALXIS__navigation--vertical .ms-Nav-link" },
+            { "Portal_Navigation_AreaItems", ".TALXIS__tab-bar button[role='menuitem'][title]:not([data-id^='tablist-'])" },
 
             // App switcher: the button of the header that opens it.
             { "Portal_AppSwitcher_Launcher", "button[class*='Navbar_appSwitcherButton']" },
@@ -203,6 +207,8 @@ namespace TALXIS.TestKit.Selectors
             { "Portal_Grid_Headers", ".ag-header-cell[col-id], .ms-DetailsHeader-cell[data-item-key]" },
             { "Portal_Grid_CellsOfColumn", ".ag-row .ag-cell[col-id='[COLUMN]'], .ms-DetailsRow .ms-DetailsRow-cell[data-automation-key='[COLUMN]']" },
             { "Portal_Grid_GroupHeaders", ".ms-GroupHeader" },
+            { "Portal_Grid_CellOfColumn", ".ag-cell[col-id='[COLUMN]']" },
+            { "Portal_Grid_ListRoot", "main.TALXIS__portal__content > section.TALXIS__portal__view-page" },
             { "Portal_Grid_GroupHeaderCellsOfColumn", ".ms-GroupHeader .ms-DetailsRow-cell[data-automation-key='[COLUMN]']" },
             { "Portal_Grid_GroupExpander", ".ms-GroupHeader-expand" },
             { "Portal_Grid_GroupRows", ".ms-DetailsRow" },
@@ -259,7 +265,7 @@ namespace TALXIS.TestKit.Selectors
             { "Portal_Dialog_MessageDialog", Modal + "[not(.//section[contains(@class, 'TALXIS__form')])]" },
             // A footer button, or any button labelled by its title or aria-label (e.g. an icon button in a grid on the dialog).
             { "Portal_Dialog_Button", ".//div[contains(@class, 'ms-Dialog-actions') or contains(@class, 'ms-Panel-footer')]//button[.//span[contains(@class, 'ms-Button-label') and normalize-space()=[LABEL]]] | .//button[@title=[LABEL] or @aria-label=[LABEL]]" },
-            { "Portal_Dialog_FooterButton", ".//div[contains(@class, 'ms-Dialog-actions')]//button[.//span[contains(@class, 'ms-Button-label') and normalize-space()=[LABEL]]]" },
+            { "Portal_Dialog_FooterButton", ".//div[contains(@class, 'ms-Dialog-actions') or contains(@class, 'ms-Panel-footer')]//button[.//span[contains(@class, 'ms-Button-label') and normalize-space()=[LABEL]]]" },
             { "Portal_Dialog_ChoiceOption", ".//label[contains(@class, 'ms-ChoiceField-field')][.//span[contains(@class, 'ms-ChoiceFieldLabel') and normalize-space()=[LABEL]]]" },
             { "Portal_Dialog_Text", ".//*[contains(text(), [LABEL])]" },
 

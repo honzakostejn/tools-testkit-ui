@@ -16,6 +16,15 @@ namespace TALXIS.TestKit.Selectors
         void ClickCommand(string subGrid, string command);
 
         /// <summary>
+        /// Enters a value into a cell of an editable subgrid, as into a field of a form, and returns once the cell has taken it.
+        /// </summary>
+        /// <param name="subGrid">The subgrid's name.</param>
+        /// <param name="row">The text one of the row's cells shows, such as the name of the record.</param>
+        /// <param name="column">The column's header label or logical name.</param>
+        /// <param name="value">The value to enter.</param>
+        void SetCellValue(string subGrid, string row, string column, string value);
+
+        /// <summary>
         /// Clicks a command on a record's row without selecting the record. Only a TALXIS Portal renders commands on rows.
         /// </summary>
         /// <param name="subGrid">The subgrid's name.</param>

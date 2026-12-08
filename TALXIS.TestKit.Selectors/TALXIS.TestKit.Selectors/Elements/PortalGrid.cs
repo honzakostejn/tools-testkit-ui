@@ -22,5 +22,9 @@ namespace TALXIS.TestKit.Selectors
         /// <inheritdoc/>
         /// <remarks>Clicks the name of the record: the link of the row's first column. The list manager counts positions from 1.</remarks>
         public void OpenRecord(int index) => _listManager.OpenRecord(index + 1);
+
+        /// <inheritdoc/>
+        /// <remarks>Clicks the cell until it renders its editor. The cell of a locked column renders none, and the step fails.</remarks>
+        public void SetCellValue(string row, string column, string value) => _listManager.SetCellValue(row, column, value);
     }
 }

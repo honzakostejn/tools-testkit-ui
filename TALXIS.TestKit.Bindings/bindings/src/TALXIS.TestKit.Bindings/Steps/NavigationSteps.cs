@@ -36,7 +36,7 @@
         [When("I open the '(.*)' area")]
         public static void WhenIOpenTheArea(string areaName)
         {
-            XrmApp.Navigation.OpenArea(areaName);
+            App.Navigation.OpenArea(areaName);
         }
 
         /// <summary>

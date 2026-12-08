@@ -19,6 +19,9 @@ namespace TALXIS.TestKit.Selectors
         public void OpenPage(string label) => _xrmApp.Navigation.OpenSubArea(label);
 
         /// <inheritdoc/>
+        public void OpenArea(string area) => _xrmApp.Navigation.OpenArea(area);
+
+        /// <inheritdoc/>
         public void NavigateToSubArea(string group, string subArea) => _xrmApp.Navigation.NavigateToSubArea(group, subArea);
 
         /// <inheritdoc/>

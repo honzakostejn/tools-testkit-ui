@@ -22,6 +22,10 @@ namespace TALXIS.TestKit.Selectors
         public void ClickCommand(string subGrid, string command) => _gridManager.ClickCommand(subGrid, command);
 
         /// <inheritdoc/>
+        /// <remarks>Clicks the cell until it renders its editor. The cell of a locked column renders none, and the step fails.</remarks>
+        public void SetCellValue(string subGrid, string row, string column, string value) => _gridManager.SetCellValue(subGrid, row, column, value);
+
+        /// <inheritdoc/>
         public void ClickRowCommand(string subGrid, Guid recordId, string command) => _gridManager.ClickRowCommand(subGrid, recordId, command);
 
         /// <inheritdoc/>

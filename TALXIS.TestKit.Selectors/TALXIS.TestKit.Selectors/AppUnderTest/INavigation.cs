@@ -15,6 +15,13 @@ namespace TALXIS.TestKit.Selectors
         void OpenPage(string label);
 
         /// <summary>
+        /// Opens an area of the navigation, whose groups and pages the navigation then shows, and waits until it has
+        /// loaded. A TALXIS Portal shows its areas in the top bar of the page.
+        /// </summary>
+        /// <param name="area">The area's label.</param>
+        void OpenArea(string area);
+
+        /// <summary>
         /// Opens a page by clicking its navigation item in a group of the navigation, for the pages whose labels several
         /// groups share, and waits until it has loaded.
         /// </summary>

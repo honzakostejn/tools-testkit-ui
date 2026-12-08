@@ -25,6 +25,9 @@ namespace TALXIS.TestKit.Selectors
         }
 
         /// <inheritdoc/>
+        public void SetCellValue(string subGrid, string row, string column, string value) => throw ModelDrivenApp.NotSupported("Editing a cell of a subgrid");
+
+        /// <inheritdoc/>
         public void ClickRowCommand(string subGrid, Guid recordId, string command) => throw ModelDrivenApp.NotSupported("Clicking a command on a record's row");
 
         /// <inheritdoc/>

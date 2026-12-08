@@ -129,6 +129,15 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             });
         }
 
+        internal BrowserCommandResult<bool> OpenArea(string area)
+        {
+            return Client.Execute(Client.GetNoRetryOptions($"Open Portal Area: {area}"), driver =>
+            {
+                PortalPageManager.ClickWhenUnblocked(driver, () => FindArea(driver, area), NavigationTimeout, $"The '{area}' area");
+                return PortalPageManager.WaitForReady(driver, PageLoadTimeout, $"The '{area}' area did not finish loading.");
+            });
+        }
+
         internal BrowserCommandResult<bool> NavigateToSubArea(string group, string subArea)
         {
             return Client.Execute(Client.GetNoRetryOptions($"Open Portal Page: {subArea} of {group}"), driver =>
@@ -155,6 +164,18 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
                     driver,
                     () => FindSiteMapItem(driver, label) is { } item && PortalPageManager.IsDisabled(item) && item.GetAttribute("title") == message,
                     NavigationTimeout));
+        }
+
+        /// <summary>
+        /// Finds an area by its title. The portal shows its areas as the items of the tab bar of the page, apart from the
+        /// tabs of a form, which carry a tablist id. The bar keeps a hidden copy of its items to measure them, so only a
+        /// displayed item counts.
+        /// </summary>
+        /// <returns>The item, or null when it is not displayed.</returns>
+        internal static IWebElement FindArea(IWebDriver driver, string area)
+        {
+            return driver.FindElements(PortalNavigationElementsLocators.AreaItems)
+                .FirstOrDefault(item => item.Displayed && (item.GetAttribute("title") == area || PortalPageManager.NormalizeText(item.Text) == area));
         }
 
         /// <summary>

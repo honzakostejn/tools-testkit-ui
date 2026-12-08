@@ -135,6 +135,15 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             });
         }
 
+        internal BrowserCommandResult<bool> SetCellValue(string subGridName, string row, string column, string value)
+        {
+            return Client.Execute(Client.GetNoRetryOptions($"Set Portal SubGrid Cell: {column} of {row} in {subGridName}"), driver =>
+            {
+                PortalGridCell.SetValue(driver, FindSubGrid(driver, subGridName), row, column, value);
+                return true;
+            });
+        }
+
         internal BrowserCommandResult<bool> ContainsDatasetRecord(Guid recordId)
         {
             return Client.Execute(Client.GetNoRetryOptions("Portal Dataset Grid Contains Record"), driver =>
@@ -193,6 +202,19 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         }
 
         /// <summary>
+        /// Resolves a column to the key its cells carry.
+        /// </summary>
+        /// <param name="root">The root element of the grid or subgrid.</param>
+        /// <param name="column">The column header label or the column's logical name.</param>
+        /// <returns>The <c>col-id</c> of the column; the given name when no header shows it as a label.</returns>
+        internal static string ResolveColumnKey(IWebElement root, string column)
+        {
+            var header = root.FindElements(PortalGridElementsLocators.Headers)
+                .FirstOrDefault(h => PortalPageManager.NormalizeText(h.Text) == column);
+            return header == null ? column : header.GetAttribute("col-id") ?? header.GetAttribute("data-item-key");
+        }
+
+        /// <summary>
         /// Finds the rows of the record whose cell in the given column shows the given value. In a grouped legacy view,
         /// where the grouped column's value is shown in the group header, it expands the matching group and returns its
         /// rows (empty until they are rendered).
@@ -203,9 +225,7 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         /// <returns>The row elements; empty when no such record is displayed.</returns>
         internal static IReadOnlyList<IWebElement> FindRowsByValue(IWebElement subGrid, string column, string value)
         {
-            var header = subGrid.FindElements(PortalGridElementsLocators.Headers)
-                .FirstOrDefault(h => PortalPageManager.NormalizeText(h.Text) == column);
-            var columnKey = header == null ? column : header.GetAttribute("col-id") ?? header.GetAttribute("data-item-key");
+            var columnKey = ResolveColumnKey(subGrid, column);
 
             var row = subGrid.FindElements(PortalGridElementsLocators.CellsOfColumn(columnKey))
                 .Where(cell => PortalPageManager.NormalizeText(cell.Text) == value)

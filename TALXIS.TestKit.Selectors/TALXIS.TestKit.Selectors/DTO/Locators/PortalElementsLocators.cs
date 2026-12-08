@@ -20,6 +20,7 @@ namespace TALXIS.TestKit.Selectors.DTO.Locators
         internal const string ItemIdPrefix = "sitemap-entity-";
         internal static By HorizontalItems => By.CssSelector(PortalElements.Css[PortalReference.Navigation.HorizontalItems]);
         internal static By VerticalItems => By.CssSelector(PortalElements.Css[PortalReference.Navigation.VerticalItems]);
+        internal static By AreaItems => By.CssSelector(PortalElements.Css[PortalReference.Navigation.AreaItems]);
     }
 
     internal static class PortalTabElementsLocators
@@ -96,6 +97,8 @@ namespace TALXIS.TestKit.Selectors.DTO.Locators
         internal static By RowInteractiveContent => By.CssSelector(PortalElements.Css[PortalReference.Grid.RowInteractiveContent]);
         internal static By Headers => By.CssSelector(PortalElements.Css[PortalReference.Grid.Headers]);
         internal static By CellsOfColumn(string columnKey) => By.CssSelector(PortalElements.Css[PortalReference.Grid.CellsOfColumn].Replace("[COLUMN]", columnKey));
+        internal static By CellOfColumn(string columnKey) => By.CssSelector(PortalElements.Css[PortalReference.Grid.CellOfColumn].Replace("[COLUMN]", columnKey));
+        internal static By ListRoot => By.CssSelector(PortalElements.Css[PortalReference.Grid.ListRoot]);
         internal static By GroupHeaderCellsOfColumn(string columnKey) => By.CssSelector(PortalElements.Css[PortalReference.Grid.GroupHeaderCellsOfColumn].Replace("[COLUMN]", columnKey));
         internal static By GroupHeaderOfCell => By.XPath(PortalElements.Xpath[PortalReference.Grid.GroupHeaderOfCell]);
         internal static By GroupExpander => By.CssSelector(PortalElements.Css[PortalReference.Grid.GroupExpander]);

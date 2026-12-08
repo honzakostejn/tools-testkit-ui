@@ -21,6 +21,18 @@
         }
 
         /// <summary>
+        /// Enters a value into a cell of an editable grid.
+        /// </summary>
+        /// <param name="column">The column's header label or logical name.</param>
+        /// <param name="value">The value to enter.</param>
+        /// <param name="row">The text one of the row's cells shows.</param>
+        [When(@"I set the '(.*)' field to '(.*)' for '(.*)' in the grid")]
+        public static void WhenISetTheFieldForTheRowInTheGrid(string column, string value, string row)
+        {
+            App.Grid.SetCellValue(row, column, value);
+        }
+
+        /// <summary>
         /// Clears the search in a grid.
         /// </summary>
         [When(@"I clear the search in the grid")]

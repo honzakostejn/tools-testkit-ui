@@ -152,6 +152,7 @@ Scenario: A customer can read their invoices
   `I open the '<subarea>' sub area of the '<group>' group` opens the item of a group, for labels that several groups share
   (the Adresář app has a `Všechny` page under both `Úkoly` and `Smlouvy`). A portal finds the group in its vertical
   navigation.
+  `I open the '<area>' area` opens an area of the navigation: a portal shows its areas in the top bar of the page.
 - `I select the '<command>' command` clicks a command of the page's command bar. A portal has several ribbons (global,
   homepage view, form, subgrid); the step acts on the ribbon of the page: the homepage view ribbon of a view page, the form
   ribbon of a record page. It finds a command by its label, button id, command id or icon file name.
@@ -194,6 +195,11 @@ B2C does not return to the portal, e.g. after its own error), with what the port
   selecting the record, as a user does (a grid can draw a selected row's highlight over its commands), use
   `I click the '<command>' command on '<alias>' in the '<subgrid>' subgrid`, or, by a displayed value,
   `I click the '<command>' command on the record with '<value>' in the '<column>' field in the '<subgrid>' subgrid`.
+  `I set the '<column>' field to '<value>' for '<row>' in the '<subgrid>' subgrid` enters a value into a cell of an
+  editable subgrid, and `I set the '<column>' field to '<value>' for '<row>' in the grid` into a cell of the list of a view
+  page. The row is the one with a cell that shows the text `<row>`; the column is a header label or a logical name. A
+  portal cell shows its value as text until it is clicked: the step clicks it until the editor of its column appears (a
+  locked column renders none, and the step fails) and enters the value as a form field does.
 - A subgrid shown with the legacy view (e.g. in a nested form) has no record ids in the page; its records are found by
   a displayed value. In a grouped legacy view the grouped column's value is shown only in the group header: the steps
   expand the matching group and use its rows, or, when the group cannot be expanded (an aggregated row whose expander
@@ -323,6 +329,7 @@ The kinds of app each step acts on, worked out from the step bindings (a test ke
 | `Then I should not be able to see the '(.*)' section` | ✓ | – |
 | `Then the active tab should be '(.*)'` | ✓ | ✓ |
 | `When I click the '(.*)' command on the '(.*)' subgrid` | ✓ | ✓ |
+| `When I set the '(.*)' field to '(.*)' for '(.*)' in the '(.*)' subgrid` | – | ✓ |
 | `When I click the '(.*)' command on '(.*)' in the '(.*)' subgrid` | – | ✓ |
 | `When I click the '(.*)' command on the record with '(.*)' in the '(.*)' field in the '(.*)' subgrid` | – | ✓ |
 | `When I select '(.*)' from the '(.*)' subgrid` | ✓ | ✓ |
@@ -355,6 +362,7 @@ The kinds of app each step acts on, worked out from the step bindings (a test ke
 | `When I open a record from global search on the entity '(.*)' in the position of '(.*)'` | ✓ | – |
 | `When I open the record at position '(\d+)' in the grid` | ✓ | ✓ |
 | `When I open the (\d+(?:(?:st)\|(?:nd)\|(?:rd)\|(?:th))) record in the grid` | ✓ | ✓ |
+| `When I set the '(.*)' field to '(.*)' for '(.*)' in the grid` | – | ✓ |
 | `When I clear the search in the grid` | ✓ | – |
 | `When I sort the '(.*)' column in the grid using the '(.*)' option` | ✓ | – |
 | `When I switch to the '(.*)' view in the grid` | ✓ | – |
@@ -377,7 +385,7 @@ The kinds of app each step acts on, worked out from the step bindings (a test ke
 | `When I click to perform an advanced lookup on '(.*)' lookup` | ✓ | – |
 | `When I open the sub area '(.*)' under the '(.*)' area` | ✓ | – |
 | `When I open global search` | ✓ | – |
-| `When I open the '(.*)' area` | ✓ | – |
+| `When I open the '(.*)' area` | ✓ | ✓ |
 | `When I open the '(.*)' sub area of the '(.*)' group` | ✓ | ✓ |
 | `When I open a quick create for the '(.*)' entity` | ✓ | – |
 | `When I sign out` | ✓ | – |

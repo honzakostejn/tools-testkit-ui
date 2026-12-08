@@ -24,5 +24,8 @@ namespace TALXIS.TestKit.Selectors
 
         /// <inheritdoc/>
         public void OpenRecord(int index) => _xrmApp.Grid.OpenRecord(index);
+
+        /// <inheritdoc/>
+        public void SetCellValue(string row, string column, string value) => throw ModelDrivenApp.NotSupported("Editing a cell of a grid");
     }
 }

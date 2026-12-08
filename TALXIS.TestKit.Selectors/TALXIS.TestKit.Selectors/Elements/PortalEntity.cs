@@ -9,11 +9,14 @@ namespace TALXIS.TestKit.Selectors
     /// </summary>
     public class PortalEntity : Element, IEntity
     {
+        private const string RefreshCommand = "Mscrm.Modern.refreshCommand";
         private readonly PortalFormManager _formManager;
+        private readonly PortalCommandBarManager _commandBarManager;
 
         public PortalEntity(WebClient client) : base()
         {
             _formManager = new PortalFormManager(client);
+            _commandBarManager = new PortalCommandBarManager(client);
         }
 
         /// <inheritdoc/>
@@ -35,6 +38,11 @@ namespace TALXIS.TestKit.Selectors
             actual = _formManager.GetValue(field, value, PortalFormManager.RenderTimeout).Value;
             return actual == value;
         }
+
+        /// <inheritdoc/>
+        /// <remarks>Clicks the refresh command of the form's ribbon, which the ribbon shows in its overflow menu when the page
+        /// is narrow. The form is refreshed in place, without loading the page again.</remarks>
+        public void Reload() => _commandBarManager.ClickCommand(RefreshCommand);
 
         /// <inheritdoc/>
         public string GetHeaderTitle() => _formManager.GetHeaderTitle(PortalFormManager.RenderTimeout).Value;

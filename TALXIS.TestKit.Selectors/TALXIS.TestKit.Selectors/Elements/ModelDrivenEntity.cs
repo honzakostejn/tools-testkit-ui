@@ -10,6 +10,8 @@ namespace TALXIS.TestKit.Selectors
     /// </summary>
     public class ModelDrivenEntity : Element, IEntity
     {
+        private const string RefreshCommand = "Refresh";
+
         private readonly XrmApp _xrmApp;
 
         public ModelDrivenEntity(XrmApp xrmApp) : base()
@@ -55,6 +57,14 @@ namespace TALXIS.TestKit.Selectors
             return HasValue(_xrmApp, fieldLogicalName, value, inHeader: _xrmApp.Entity.GetFieldLocation(fieldLogicalName) != "field", out actual);
         }
 
+        /// <inheritdoc/>
+        /// <remarks>Clicks the refresh command of the form's command bar by its English label, so an app in another language
+        /// needs the label of its own. It has not been run against a model-driven app.</remarks>
+        public void Reload()
+        {
+            _xrmApp.CommandBar.ClickCommand(RefreshCommand);
+            _xrmApp._client.Browser.Driver.WaitForTransaction();
+        }
         /// <inheritdoc/>
         public bool IsFieldShown(string field, bool shown) =>
             _xrmApp.Entity.IsFieldVisible(_xrmApp.Entity.ResolveFieldLogicalName(field)) == shown;

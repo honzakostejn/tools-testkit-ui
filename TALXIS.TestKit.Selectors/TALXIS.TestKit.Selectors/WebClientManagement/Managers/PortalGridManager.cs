@@ -450,10 +450,11 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             return row.GetAttribute("row-id") ?? $"index-{row.GetAttribute("data-item-index")}";
         }
 
-        // Finds a command in a command bar (a ribbon or a row), including its overflow menu.
+        // Finds a command in a command bar (a ribbon or a row), including its overflow menu. The bar keeps a hidden copy of
+        // its items to measure them, which matches a command by its ids but cannot be clicked, so only a displayed item counts.
         internal static IWebElement FindCommandInBar(IWebDriver driver, IWebElement bar, string command)
         {
-            var found = bar.FindElements(PortalGridElementsLocators.Command).FirstOrDefault(c => IsCommand(c, command));
+            var found = bar.FindElements(PortalGridElementsLocators.Command).FirstOrDefault(c => c.Displayed && IsCommand(c, command));
             if (found != null)
                 return found;
 

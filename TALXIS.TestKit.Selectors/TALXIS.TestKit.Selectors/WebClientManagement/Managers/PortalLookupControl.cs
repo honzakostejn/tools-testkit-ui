@@ -17,7 +17,7 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
     {
         private static readonly TimeSpan Timeout = PortalFormManager.RenderTimeout;
 
-        internal static void SetValue(IWebDriver driver, IWebElement cell, string value, Func<IWebElement> findCell)
+        internal static void SetValue(IWebDriver driver, IWebElement cell, string value, Func<IWebElement> findCell, Func<IWebElement, bool> hasTakenValue = null)
         {
             FindEmptyInput(driver, cell, value).SendKeys(value);
 
@@ -34,7 +34,7 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
                 Timeout,
                 $"No record matching '{value}' was suggested in the lookup.").Click();
 
-            WaitForValue(driver, findCell, $"The lookup did not take the record matching '{value}'.");
+            WaitForValue(driver, findCell, hasTakenValue, $"The lookup did not take the record matching '{value}'.");
         }
 
         internal static void Search(IWebDriver driver, IWebElement cell, string text)
@@ -48,7 +48,7 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         {
             var cell = FindCellBeingSearched(driver);
             PortalPageManager.WaitUntil(driver, d => FindSuggestions(d).ElementAtOrDefault(position - 1), Timeout, $"The lookup did not suggest a record at position {position}.").Click();
-            WaitForValue(driver, () => cell, $"The lookup did not take the record at position {position}.");
+            WaitForValue(driver, () => cell, null, $"The lookup did not take the record at position {position}.");
         }
 
         private static IWebElement FindEmptyInput(IWebDriver driver, IWebElement cell, string text)
@@ -64,9 +64,12 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             return driver.FindElements(PortalFormElementsLocators.LookupSuggestions).Where(o => o.Displayed && !string.IsNullOrWhiteSpace(o.Text)).ToList();
         }
 
-        private static void WaitForValue(IWebDriver driver, Func<IWebElement> findCell, string message)
+        // A form shows the chosen record as a value of the lookup. The caller of a lookup that shows it otherwise, such as the
+        // cell of a grid, which turns it into text once the cell leaves its editing, says how to tell that it took it.
+        private static void WaitForValue(IWebDriver driver, Func<IWebElement> findCell, Func<IWebElement, bool> hasTakenValue, string message)
         {
-            PortalPageManager.WaitUntil(driver, _ => findCell().FindElements(PortalFormElementsLocators.LookupValue).Count > 0, Timeout, message);
+            hasTakenValue ??= cell => cell.FindElements(PortalFormElementsLocators.LookupValue).Count > 0;
+            PortalPageManager.WaitUntil(driver, _ => hasTakenValue(findCell()), Timeout, message);
         }
 
         private static IWebElement FindCellBeingSearched(IWebDriver driver)

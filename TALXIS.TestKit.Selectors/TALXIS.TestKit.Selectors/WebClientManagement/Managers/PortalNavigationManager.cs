@@ -39,25 +39,40 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         {
             return Client.Execute(Client.GetNoRetryOptions($"Open Portal App: {appName}"), driver =>
             {
-                var started = DateTime.UtcNow;
-                var launcherClickedAt = DateTime.MinValue;
-                var clicked = PortalPageManager.WaitFor(
-                    driver,
-                    () => AdvanceTowardsApp(driver, appName, started, ref launcherClickedAt),
-                    PageLoadTimeout);
-
-                if (!clicked)
-                    throw new NoSuchElementException($"The '{appName}' app is not displayed in the app switcher.");
-
-                // The portal that was open stays in place, and reports itself ready, until the chosen app has replaced it.
-                PortalPageManager.WaitUntil(
-                    driver,
-                    d => !d.FindElements(PortalAppSwitcherElementsLocators.Tile(appName)).Any(tile => tile.Displayed)
-                        && IsNavigationShown(d) ? d : null,
-                    PageLoadTimeout,
-                    $"The '{appName}' app did not show its navigation.");
-                return PortalPageManager.WaitForReady(driver, PageLoadTimeout, $"The '{appName}' app did not finish loading.");
+                try
+                {
+                    return TryOpenApp(driver, appName);
+                }
+                catch (NoSuchElementException)
+                {
+                    // A page can stay loading without showing the app switcher, e.g. when the machine was locked while it
+                    // loaded: the page is loaded again, once.
+                    driver.Navigate().Refresh();
+                    return TryOpenApp(driver, appName);
+                }
             });
+        }
+
+        private static bool TryOpenApp(IWebDriver driver, string appName)
+        {
+            var started = DateTime.UtcNow;
+            var launcherClickedAt = DateTime.MinValue;
+            var clicked = PortalPageManager.WaitFor(
+                driver,
+                () => AdvanceTowardsApp(driver, appName, started, ref launcherClickedAt),
+                PageLoadTimeout);
+
+            if (!clicked)
+                throw new NoSuchElementException($"The '{appName}' app is not displayed in the app switcher.");
+
+            // The portal that was open stays in place, and reports itself ready, until the chosen app has replaced it.
+            PortalPageManager.WaitUntil(
+                driver,
+                d => !d.FindElements(PortalAppSwitcherElementsLocators.Tile(appName)).Any(tile => tile.Displayed)
+                    && IsNavigationShown(d) ? d : null,
+                PageLoadTimeout,
+                $"The '{appName}' app did not show its navigation.");
+            return PortalPageManager.WaitForReady(driver, PageLoadTimeout, $"The '{appName}' app did not finish loading.");
         }
 
         private static bool AdvanceTowardsApp(IWebDriver driver, string appName, DateTime started, ref DateTime launcherClickedAt)

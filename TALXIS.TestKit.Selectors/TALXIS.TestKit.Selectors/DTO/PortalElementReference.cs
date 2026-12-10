@@ -55,6 +55,7 @@ namespace TALXIS.TestKit.Selectors
             public static string TextInput = "Portal_Form_TextInput";
             public static string ValueInput = "Portal_Form_ValueInput";
             public static string OptionSetInput = "Portal_Form_OptionSetInput";
+            public static string OptionSetOpen = "Portal_Form_OptionSetOpen";
             public static string OptionSetOption = "Portal_Form_OptionSetOption";
             public static string ReadOnlyValue = "Portal_Form_ReadOnlyValue";
         }
@@ -185,6 +186,7 @@ namespace TALXIS.TestKit.Selectors
             { "Portal_Form_TextInput", "textarea, input.ms-TextField-field" },
             { "Portal_Form_ValueInput", "textarea, input.ms-TextField-field, input.ms-ComboBox-Input" },
             { "Portal_Form_OptionSetInput", "input.ms-ComboBox-Input" },
+            { "Portal_Form_OptionSetOpen", ".ms-ComboBox.is-open" },
             { "Portal_Form_ReadOnlyValue", "[data-id$='fieldControl_container'], [data-id*='.fieldControl']" },
 
             // Dialog

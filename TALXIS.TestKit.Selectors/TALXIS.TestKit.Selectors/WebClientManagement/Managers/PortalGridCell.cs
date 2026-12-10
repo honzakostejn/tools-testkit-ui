@@ -12,9 +12,10 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
     /// <remarks>
     /// A cell shows its value as text and renders the editor of its column in place of the text once it is double-clicked
     /// (a single click only focuses it; F2 edits a focused cell). A locked cell renders no editor. The editors of option
-    /// sets, lookups and dates are the ones of the form fields, so such a value is entered as it is in a form. A text
-    /// editor takes the value and Enter, which commits it. Cells of a row sit in one element per pinned part of the row,
-    /// all with the same <c>row-id</c>.
+    /// sets, lookups and dates are the ones of the form fields, so such a value is entered as it is in a form. A lookup
+    /// cell, once a record is chosen, leaves its editing and shows the record as text instead of as a value of the lookup.
+    /// A text editor takes the value and Enter, which commits it. Cells of a row sit in one element per pinned part of the
+    /// row, all with the same <c>row-id</c>.
     /// </remarks>
     internal static class PortalGridCell
     {
@@ -40,7 +41,15 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             MakeEditable(driver, FindCell, description);
 
             var cell = FindCell();
-            if (IsTextEditor(cell))
+            if (cell.FindElements(PortalFormElementsLocators.LookupControl).Count > 0)
+            {
+                PortalLookupControl.SetValue(driver, cell, value, FindCell, ShowsChosenRecord);
+            }
+            else if (cell.FindElements(PortalFormElementsLocators.OptionSetInput).Count > 0)
+            {
+                ChooseOption(driver, cell, value);
+            }
+            else if (IsTextEditor(cell))
             {
                 var input = cell.FindElement(PortalFormElementsLocators.TextInput);
                 input.SendKeys(Keys.Control + "a");
@@ -102,6 +111,23 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             {
                 // The grid rendered again while the cell was clicked: the next attempt finds the cell anew.
             }
+        }
+
+        // The option set of a cell opens its list as soon as the cell is edited, and a click on its input would close it.
+        private static void ChooseOption(IWebDriver driver, IWebElement cell, string value)
+        {
+            if (cell.FindElements(PortalFormElementsLocators.OptionSetOpen).Count == 0)
+                cell.FindElement(PortalFormElementsLocators.OptionSetInput).Click();
+
+            PortalPageManager.WaitUntil(driver, d => d.FindElements(PortalFormElementsLocators.OptionSetOption(value)).FirstOrDefault(o => o.Displayed), EditTimeout, $"The option '{value}' was not offered.")
+                .Click();
+        }
+
+        // A lookup cell that took a record leaves its editing and shows the record as text, where an empty one shows "---".
+        private static bool ShowsChosenRecord(IWebElement cell)
+        {
+            var text = PortalPageManager.NormalizeText(cell.Text);
+            return cell.FindElements(PortalFormElementsLocators.LookupControl).Count == 0 && text.Length > 0 && text != "---";
         }
 
         private static bool IsTextEditor(IWebElement cell)

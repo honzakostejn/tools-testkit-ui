@@ -56,6 +56,7 @@ namespace TALXIS.TestKit.Selectors.DTO.Locators
         internal static By TextInput => By.CssSelector(PortalElements.Css[PortalReference.Form.TextInput]);
         internal static By ValueInput => By.CssSelector(PortalElements.Css[PortalReference.Form.ValueInput]);
         internal static By OptionSetInput => By.CssSelector(PortalElements.Css[PortalReference.Form.OptionSetInput]);
+        internal static By OptionSetOpen => By.CssSelector(PortalElements.Css[PortalReference.Form.OptionSetOpen]);
         internal static By OptionSetOption(string label) => By.XPath(PortalElements.Xpath[PortalReference.Form.OptionSetOption].Replace("[LABEL]", label.ToXPathLiteral()));
         internal static By ReadOnlyValue => By.CssSelector(PortalElements.Css[PortalReference.Form.ReadOnlyValue]);
     }

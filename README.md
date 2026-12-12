@@ -270,6 +270,7 @@ The kinds of app each step acts on, worked out from the step bindings (a test ke
 | `When I click the '(.*)' button on the displayed dialog repeatedly until '(.*)' is visible` | ✓ | ✓ |
 | `When I enter the following into the dialog` | ✓\* | ✓ |
 | `When I enter '(.*)' into the '(.*)' field on the dialog` | ✓\* | ✓ |
+| `Then a dialog should say '(.*)' within '(\d+)' seconds` | ✓ | ✓ |
 | `Then a dialog (should\|should not) be displayed` | ✓ | ✓ |
 | `Then a dialog with '(.*)' title should be displayed` | ✓ | ✓ |
 | `Then the values of the fields on the dialog should be as the following` | ✓ | ✓ |
@@ -351,6 +352,7 @@ The kinds of app each step acts on, worked out from the step bindings (a test ke
 | `Then the '(.*)' subgrid should contain a record with a reference to '(.*)' in the '(.*)' lookup field` | ✓ | – |
 | `Then the '(.*)' subgrid should contain records with the following in the '(.*)' lookup` | ✓ | – |
 | `Then the '(.*)' subgrid should contain a record with '(.*)' in the '(.*)' (?:text\|numeric\|currency\|lookup\|datetime\|optionset\|multioptionset\|boolean) field` | ✓ | ✓ |
+| `Then the '(.*)' subgrid should contain a record with '(.*)' in the '(.*)' (?:text\|numeric\|currency\|lookup\|datetime\|optionset\|multioptionset\|boolean) field within '(\d+)' seconds` | ✓ | ✓ |
 | `Then I should be able to see the '(.*)' command on the '(.*)' subgrid` | ✓ | ✓ |
 | `When I click the '([^']+)' flyout on the '([^']+)' subgrid` | ✓ | – |
 | `Then I should not be able to see the '(.*)' command on the '(.*)' subgrid` | ✓ | ✓ |
@@ -401,6 +403,7 @@ The kinds of app each step acts on, worked out from the step bindings (a test ke
 | `Then I should not see the '(.*)' subarea` | ✓ | ✓ |
 | `Then the '(.*)' subarea should be disabled with the message '(.*)'` | – | ✓ |
 | `Given I am logged in to the portal as '(.*)'` | – | ✓ |
+| `Given I am logged in to the '(.*)' portal as '(.*)'` | – | ✓ |
 | `When I enter '(.*)' into the '(.*)' field on the quick create` | ✓ | – |
 | `When I enter the following into the quick create` | ✓ | – |
 | `When I cancel the quick create` | ✓ | – |

@@ -1,6 +1,7 @@
 ﻿namespace TALXIS.TestKit.Bindings.Steps
 {
     using System;
+    using System.Threading;
     using FluentAssertions;
     using Reqnroll;
     using TALXIS.TestKit.Bindings.Extensions;
@@ -13,6 +14,8 @@
     {
         // A safety cap against an infinite loop if a button never disappears.
         private const int MaxClicks = 50;
+
+        private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(2);
 
         /// <summary>
         /// Click a button on a custom dialog.
@@ -130,6 +133,23 @@
         public static void WhenIEnterInTheFieldOnTheDialog(string fieldValue, string fieldLabel)
         {
             App.Dialogs.SetFieldValue(fieldLabel, fieldValue.ReplaceTemplatedText(TestConfig.Parameters));
+        }
+
+        /// <summary>
+        /// Asserts that a dialog says a text within a time, for a text that a background process answers with.
+        /// </summary>
+        /// <param name="text">The text of the dialog.</param>
+        /// <param name="seconds">The time to wait.</param>
+        [Then(@"a dialog should say '(.*)' within '(\d+)' seconds")]
+        public static void ThenADialogShouldSayWithinSeconds(string text, int seconds)
+        {
+            var deadline = DateTime.UtcNow.AddSeconds(seconds);
+            while (!App.Dialogs.IsTextShown(text) && DateTime.UtcNow < deadline)
+            {
+                Thread.Sleep(PollInterval);
+            }
+
+            App.Dialogs.IsTextShown(text).Should().BeTrue(because: $"a dialog should say '{text}' within {seconds} seconds");
         }
 
         /// <summary>

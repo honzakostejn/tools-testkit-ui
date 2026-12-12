@@ -3,6 +3,7 @@
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Threading;
     using FluentAssertions;
     using OpenQA.Selenium;
     using Reqnroll;
@@ -16,6 +17,11 @@
     [Binding]
     public class EntitySubGridSteps : PowerAppsStepDefiner
     {
+        // The command of the refresh button of a subgrid, whatever its label.
+        private const string RefreshCommand = "Mscrm.Modern.refreshCommand";
+
+        private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(3);
+
         /// <summary>
         /// Clicks a command on a subgrid.
         /// </summary>
@@ -240,6 +246,31 @@
             fieldValue = fieldValue.ReplaceTemplatedText(TestConfig.Parameters);
             App.SubGrid.ContainsRecord(subGridName, fieldName, fieldValue)
                 .Should().BeTrue(because: $"a record with '{fieldValue}' in '{fieldName}' should be shown in the '{subGridName}' subgrid");
+        }
+
+        /// <summary>
+        /// Asserts that the specified subgrid shows a record with a field matching the criteria within a time, for a value
+        /// that a background process sets. The subgrid is refreshed between the checks.
+        /// </summary>
+        /// <param name="subGridName">The name of the subgrid.</param>
+        /// <param name="fieldValue">The expected value of the field.</param>
+        /// <param name="fieldName">The name of the field.</param>
+        /// <param name="seconds">The time to wait.</param>
+        [Then(@"the '(.*)' subgrid should contain a record with '(.*)' in the '(.*)' (?:text|numeric|currency|lookup|datetime|optionset|multioptionset|boolean) field within '(\d+)' seconds")]
+        public static void ThenTheSubgridShouldContainRecordsWithInTheFieldWithinSeconds(string subGridName, string fieldValue, string fieldName, int seconds)
+        {
+            fieldValue = fieldValue.ReplaceTemplatedText(TestConfig.Parameters);
+            var deadline = DateTime.UtcNow.AddSeconds(seconds);
+            while (!App.SubGrid.ContainsRecord(subGridName, fieldName, fieldValue))
+            {
+                if (DateTime.UtcNow >= deadline)
+                {
+                    throw new InvalidOperationException($"The '{subGridName}' subgrid showed no record with '{fieldValue}' in '{fieldName}' within {seconds} seconds.");
+                }
+
+                Thread.Sleep(RefreshInterval);
+                App.SubGrid.ClickCommand(subGridName, RefreshCommand);
+            }
         }
 
         /// <summary>

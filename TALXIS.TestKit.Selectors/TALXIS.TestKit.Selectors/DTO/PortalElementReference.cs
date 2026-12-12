@@ -123,6 +123,7 @@ namespace TALXIS.TestKit.Selectors
             public static string B2CSignInName = "Portal_Login_B2C_SignInName";
             public static string B2CPassword = "Portal_Login_B2C_Password";
             public static string B2CSignIn = "Portal_Login_B2C_SignIn";
+            public static string SignInLink = "Portal_Login_SignInLink";
             public static string B2BEmail = "Portal_Login_B2B_Email";
             public static string B2BPassword = "Portal_Login_B2B_Password";
             public static string B2BVerificationCodeOption = "Portal_Login_B2B_VerificationCodeOption";
@@ -245,6 +246,9 @@ namespace TALXIS.TestKit.Selectors
         {
             // Login: Microsoft Entra ID offers to set up another sign-in method ("Keep your account secure") and lets it be put off.
             { "Portal_Login_B2B_NotNow", "//*[(self::a or self::button or self::input) and (normalize-space()='Not now' or @value='Not now')]" },
+
+            // Login: a portal that does not redirect a visitor to the sign-in page lists its applications with a "Sign in" link.
+            { "Portal_Login_SignInLink", "//a[.//span[normalize-space()='Sign in']]" },
 
             // Form: the innermost form cell with the label or control, since a cell can host a nested form (e.g. the detail
             // of the record selected in a subgrid), whose cells it then contains.

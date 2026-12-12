@@ -62,7 +62,21 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             // its scripts are ready: typing or clicking before then is refused or does not submit the form.
             // A browser that keeps its profile can still be signed in, and the portal then loads without redirecting.
             var wait = new WebDriverWait(driver, LoginTimeout) { Message = "Neither the B2C (Azure AD B2C) nor the B2B (Microsoft Entra ID) sign-in page was displayed, and the portal did not load signed in." };
-            wait.Until(d => IsB2BSignIn(d) || IsB2CSignIn(d) || IsSignedIn(d, portalUrl));
+            var signInLinkClicked = false;
+            wait.Until(d =>
+            {
+                if (IsB2BSignIn(d) || IsB2CSignIn(d) || IsSignedIn(d, portalUrl))
+                    return true;
+
+                // A portal that lists its applications to a visitor starts the sign-in with its "Sign in" link.
+                if (!signInLinkClicked && new Uri(d.Url).Host == portalUrl.Host && d.FindElements(PortalLoginElementsLocators.SignInLink).FirstOrDefault(link => link.Displayed) is { } signInLink)
+                {
+                    signInLink.Click();
+                    signInLinkClicked = true;
+                }
+
+                return false;
+            });
 
             if (IsSignedIn(driver, portalUrl))
             {

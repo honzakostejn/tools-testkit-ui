@@ -36,6 +36,20 @@ namespace TALXIS.TestKit.Bindings.Tests
         }
 
         [TestMethod]
+        public void ClicksACommandOfASubgridThatItsFormRendersAgainWhileTheClickWaits()
+        {
+            PortalTestPage.Run(
+                "var section = document.querySelector('.TALXIS__portal__view-page');"
+                + "setTimeout(function () { var copy = section.cloneNode(true);"
+                + "copy.querySelector('.ms-CommandBar').insertAdjacentHTML('beforeend', '<button class=\"ms-Button\" data-command=\"late.Command\" onclick=\"clicks.push(\\'LATE\\')\"><span class=\"ms-Button-label\">LATE</span></button>');"
+                + "section.replaceWith(copy); }, 700);");
+
+            new PortalApp(PortalTestPage.Client()).SubGrid.ClickCommand("InvoicesSubgrid", "late.Command");
+
+            Assert.AreEqual("LATE", PortalTestPage.Clicks());
+        }
+
+        [TestMethod]
         public void RefusesToCheckForADisabledCommandItCannotTellFromAMissingOne()
         {
             var subGrid = new PortalApp(PortalTestPage.Client()).SubGrid;

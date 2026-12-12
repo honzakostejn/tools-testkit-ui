@@ -50,11 +50,12 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         {
             return Client.Execute(Client.GetNoRetryOptions($"Click Portal Subgrid Command: {command}"), driver =>
             {
-                var subGrid = FindSubGrid(driver, subGridName);
-                if (!WaitForSubGridCommand(driver, subGrid, command))
+                // The form around a subgrid can render again, e.g. right after it is saved, which replaces the subgrid.
+                IWebElement CurrentSubGrid() => FindSubGrid(driver, subGridName);
+                if (!WaitForSubGridCommand(driver, CurrentSubGrid, command))
                     throw new InvalidOperationException($"The '{command}' command is not available on the '{subGridName}' subgrid.");
 
-                PortalPageManager.ClickWhenUnblocked(driver, () => FindSubGridCommand(driver, subGrid, command), LoadTimeout, $"The '{command}' command on the '{subGridName}' subgrid");
+                PortalPageManager.ClickWhenUnblocked(driver, () => FindSubGridCommand(driver, CurrentSubGrid(), command), LoadTimeout, $"The '{command}' command on the '{subGridName}' subgrid");
                 return true;
             });
         }
@@ -321,7 +322,16 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         /// <returns>Whether the command became available.</returns>
         internal static bool WaitForSubGridCommand(IWebDriver driver, IWebElement subGrid, string command)
         {
-            var available = PortalPageManager.WaitFor(driver, () => FindSubGridCommand(driver, subGrid, command) is { } c && !PortalPageManager.IsDisabled(c), CommandTimeout);
+            return WaitForSubGridCommand(driver, () => subGrid, command);
+        }
+
+        /// <summary>
+        /// Waits like <see cref="WaitForSubGridCommand(IWebDriver, IWebElement, string)"/>, looking the subgrid up again
+        /// on every check, for a subgrid that its form can replace while it waits.
+        /// </summary>
+        internal static bool WaitForSubGridCommand(IWebDriver driver, Func<IWebElement> findSubGrid, string command)
+        {
+            var available = PortalPageManager.WaitFor(driver, () => FindSubGridCommand(driver, findSubGrid(), command) is { } c && !PortalPageManager.IsDisabled(c), CommandTimeout);
             PortalPageManager.CloseMenus(driver);
             return available;
         }

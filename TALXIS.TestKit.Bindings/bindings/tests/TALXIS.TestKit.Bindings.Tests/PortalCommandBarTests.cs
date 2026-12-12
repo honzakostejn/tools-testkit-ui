@@ -40,6 +40,21 @@ namespace TALXIS.TestKit.Bindings.Tests
         }
 
         [TestMethod]
+        public void ClicksACommandOfTheRibbonOfAFormDialogNotOfThePageBehindIt()
+        {
+            ShowPage("FormPage_root_3de48", "Save", "Save and close");
+            PortalTestPage.Run(
+                "document.body.insertAdjacentHTML('beforeend', '<div role=\"dialog\"><div class=\"TALXIS__ribbon\">"
+                + "<button role=\"menuitem\" data-command=\"save\" onclick=\"clicks.push(\\'Dialog \\' + this.textContent)\">Save</button>"
+                + "</div><section class=\"TALXIS__form\"></section></div>');");
+            var commandBar = new PortalApp(PortalTestPage.Client()).CommandBar;
+
+            commandBar.ClickCommand("Save");
+
+            Assert.AreEqual("Dialog Save", PortalTestPage.Clicks());
+        }
+
+        [TestMethod]
         public void ClicksACommandOfTheGlobalRibbon()
         {
             ShowPage("TALXIS__portal__view-page", "New", "Refresh");

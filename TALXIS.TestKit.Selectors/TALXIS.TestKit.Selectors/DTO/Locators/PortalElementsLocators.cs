@@ -53,6 +53,7 @@ namespace TALXIS.TestKit.Selectors.DTO.Locators
         internal static By CalendarPickerItems => By.CssSelector(PortalElements.Css[PortalReference.Form.CalendarPickerItems]);
         internal static By CalendarDaysOfShownMonth => By.CssSelector(PortalElements.Css[PortalReference.Form.CalendarDaysOfShownMonth]);
         internal static By CalendarSelectedDay => By.CssSelector(PortalElements.Css[PortalReference.Form.CalendarSelectedDay]);
+        internal static By DialogRibbon => By.CssSelector(PortalElements.Css[PortalReference.Form.DialogRibbon]);
         internal static By TextInput => By.CssSelector(PortalElements.Css[PortalReference.Form.TextInput]);
         internal static By ValueInput => By.CssSelector(PortalElements.Css[PortalReference.Form.ValueInput]);
         internal static By OptionSetInput => By.CssSelector(PortalElements.Css[PortalReference.Form.OptionSetInput]);

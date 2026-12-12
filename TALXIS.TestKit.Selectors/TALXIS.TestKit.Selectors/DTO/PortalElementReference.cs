@@ -52,6 +52,7 @@ namespace TALXIS.TestKit.Selectors
             public static string CalendarPickerItems = "Portal_Form_CalendarPickerItems";
             public static string CalendarDaysOfShownMonth = "Portal_Form_CalendarDaysOfShownMonth";
             public static string CalendarSelectedDay = "Portal_Form_CalendarSelectedDay";
+            public static string DialogRibbon = "Portal_Form_DialogRibbon";
             public static string TextInput = "Portal_Form_TextInput";
             public static string ValueInput = "Portal_Form_ValueInput";
             public static string OptionSetInput = "Portal_Form_OptionSetInput";
@@ -186,6 +187,7 @@ namespace TALXIS.TestKit.Selectors
             { "Portal_Form_CalendarSelectedDay", "td[class*='daySelected'] button[class*='dayButton']" },
             { "Portal_Form_TextInput", "textarea, input.ms-TextField-field" },
             { "Portal_Form_ValueInput", "textarea, input.ms-TextField-field, input.ms-ComboBox-Input" },
+            { "Portal_Form_DialogRibbon", ".TALXIS__ribbon" },
             { "Portal_Form_OptionSetInput", "input.ms-ComboBox-Input" },
             { "Portal_Form_OptionSetOpen", ".ms-ComboBox.is-open" },
             { "Portal_Form_ReadOnlyValue", "[data-id$='fieldControl_container'], [data-id*='.fieldControl']" },

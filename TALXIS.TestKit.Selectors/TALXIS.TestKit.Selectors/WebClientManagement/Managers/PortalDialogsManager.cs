@@ -46,11 +46,13 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         {
             return Client.Execute(Client.GetNoRetryOptions($"Click Portal Dialog Button: {label}"), driver =>
             {
-                PortalPageManager.WaitUntil(
-                    driver,
-                    d => d.FindElements(PortalDialogElementsLocators.Modal).LastOrDefault()?.FindElement(PortalDialogElementsLocators.FooterButton(label)) is { Enabled: true } button ? button : null,
-                    ButtonTimeout,
-                    $"The '{label}' button was not found on the displayed dialog.").Click();
+                IWebElement FindEnabledButton(IWebDriver d) =>
+                    d.FindElements(PortalDialogElementsLocators.Modal).LastOrDefault()?.FindElement(PortalDialogElementsLocators.FooterButton(label)) is { Enabled: true } button ? button : null;
+
+                PortalPageManager.WaitUntil(driver, FindEnabledButton, ButtonTimeout, $"The '{label}' button was not found on the displayed dialog.");
+
+                // A wizard shows the progress overlay of the portal over its buttons while a step loads its data.
+                PortalPageManager.ClickWhenUnblocked(driver, () => FindEnabledButton(driver), ButtonTimeout, $"The '{label}' button on the displayed dialog");
                 return true;
             });
         }

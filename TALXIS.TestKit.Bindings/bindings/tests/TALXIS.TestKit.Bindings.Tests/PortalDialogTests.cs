@@ -3,6 +3,7 @@ namespace TALXIS.TestKit.Bindings.Tests
     using Microsoft.VisualStudio.TestTools.UnitTesting;
     using OpenQA.Selenium;
     using TALXIS.TestKit.Bindings.Extensions;
+    using TALXIS.TestKit.Selectors;
     using TALXIS.TestKit.Selectors.WebClientManagement;
 
     [TestClass]
@@ -69,6 +70,19 @@ namespace TALXIS.TestKit.Bindings.Tests
 
             Assert.AreEqual(2, clicks);
             Assert.IsNotNull(PortalDialogsManager.FindButton(this.driver, "Finish"));
+        }
+
+        [TestMethod]
+        public void ClicksAButtonOfADialogOnceTheProgressOverlayThatCoversItIsGone()
+        {
+            PortalTestPage.Run(
+                "showFormDialog();"
+                + "var overlay = document.createElement('div'); overlay.className = 'ms-Overlay'; overlay.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 100000;';"
+                + "document.body.appendChild(overlay); setTimeout(function () { overlay.remove(); }, 1500);");
+
+            new PortalApp(PortalTestPage.Client()).Dialogs.ClickButton("Continue");
+
+            Assert.AreEqual("Step 2", this.driver.FindElement(By.Id("wizard-step")).Text);
         }
 
         [TestMethod]

@@ -92,6 +92,19 @@ Tests will be distributed evenly between the users if multiple users are configu
 
 Setting the `useProfiles` property to true causes the solution to create and use a unique [profile](https://support.google.com/chrome/answer/2364824?co=GENIE.Platform%3DDesktop&hl=en) for each user listed in the config file. This currently only works in Chrome & Firefox; attempting to use it with Edge or IE will cause an exception to be thrown. By using profiles, test runs for the same user will not be required to re-authenticate, saving time during test runs. [To take full advantage of this you will need to have the "Stay Signed In" prompt enabled.](https://docs.microsoft.com/en-us/azure/active-directory/fundamentals/keep-me-signed-in)
 
+#### Opening the portal on another address
+
+A project that serves its portal from another address than the one its tests name (e.g. a development environment) can set
+`TestConfig.BrowserUrlRewriter`, a function from the address a step names to the address the browser opens, from a hook of
+its own. The sign-in steps (`I am logged in as`, `I am logged in to the '<app>' app as`, `I am logged in to the portal as`
+and `I am logged in to the '<url>' portal as`) open their address through it; a step of your own passes an address through
+`TestConfig.ToBrowserUrl(uri)`. Without a rewriter the address is opened as it is. `TestConfig.GetTestUrl()` is not
+rewritten.
+
+For example, a team whose developers each run their own environment (a devbox) behind a shared development frontend sets
+a rewriter from an environment variable, so the scenarios written against the test portal run against a devbox without
+changes.
+
 ### Writing feature files
 
 You can use the predefined step bindings to write your tests.

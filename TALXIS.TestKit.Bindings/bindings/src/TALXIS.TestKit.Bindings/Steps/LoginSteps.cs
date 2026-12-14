@@ -30,7 +30,7 @@
         public static void GivenIAmLoggedInToTheAppAs(string appName, string userAlias)
         {
             var user = TestConfig.GetUser(userAlias, useCurrentUser: false);
-            App.Login.LogIn(TestConfig.GetTestUrl(), user.Username.ToSecureString(), user.Password?.ToSecureString(), user.OtpToken?.ToSecureString(), appName);
+            App.Login.LogIn(TestConfig.ToBrowserUrl(TestConfig.GetTestUrl()), user.Username.ToSecureString(), user.Password?.ToSecureString(), user.OtpToken?.ToSecureString(), appName);
         }
 
         /// <summary>
@@ -47,7 +47,7 @@
                 throw new InvalidOperationException($"User '{userAlias}' has no username configured. Set it in user secrets or environment variables.");
             }
 
-            App.Login.LogIn(TestConfig.GetTestUrl(), user.Username.ToSecureString(), user.Password?.ToSecureString(), user.OtpToken?.ToSecureString());
+            App.Login.LogIn(TestConfig.ToBrowserUrl(TestConfig.GetTestUrl()), user.Username.ToSecureString(), user.Password?.ToSecureString(), user.OtpToken?.ToSecureString());
         }
     }
 }

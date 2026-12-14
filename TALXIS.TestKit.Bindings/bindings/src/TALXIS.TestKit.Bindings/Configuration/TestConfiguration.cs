@@ -97,6 +97,24 @@
             return url;
         }
 
+        /// <summary>
+        /// Gets or sets the function that maps the address of a portal to the address the browser opens, for a project that
+        /// serves its portal from another address than the one its tests name. The login steps pass the address they open
+        /// through <see cref="ToBrowserUrl"/>. Not used for <see cref="GetTestUrl"/> itself.
+        /// </summary>
+        public Func<Uri, Uri> BrowserUrlRewriter { get; set; }
+
+        /// <summary>
+        /// Gets the address the browser opens for an address of the portal under test: the address itself unless a
+        /// <see cref="BrowserUrlRewriter"/> is set.
+        /// </summary>
+        /// <param name="url">The address of the portal under test.</param>
+        /// <returns>The address to open in the browser.</returns>
+        public Uri ToBrowserUrl(Uri url)
+        {
+            return this.BrowserUrlRewriter?.Invoke(url) ?? url;
+        }
+
         public UserConfiguration GetUser(string userAlias, bool useCurrentUser = true)
         {
             if (useCurrentUser && currentUsers.ContainsKey(userAlias))

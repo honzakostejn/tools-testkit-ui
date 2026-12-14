@@ -36,7 +36,7 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
     public class PortalGridManager
     {
         private static readonly TimeSpan LoadTimeout = TimeSpan.FromSeconds(30);
-        private static readonly TimeSpan CommandTimeout = TimeSpan.FromSeconds(10);
+        private static readonly TimeSpan CommandTimeout = TimeSpan.FromSeconds(30);
         private const string TargetRowAttribute = "data-testkit-target-row";
 
         public PortalGridManager(WebClient client)

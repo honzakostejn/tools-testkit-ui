@@ -134,8 +134,11 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
 
         private static void ChooseDay(IWebDriver driver, IWebElement input, IWebElement calendar, int day, string value)
         {
-            var target = calendar.FindElements(PortalFormElementsLocators.CalendarDaysOfShownMonth).FirstOrDefault(button => button.Text.Trim() == FormatNumber(day))
-                ?? throw new NoSuchElementException($"The calendar of the date picker shows no day {day} to choose {value}.");
+            var target = PortalPageManager.WaitUntil(
+                driver,
+                _ => calendar.FindElements(PortalFormElementsLocators.CalendarDaysOfShownMonth).FirstOrDefault(button => button.Text.Trim() == FormatNumber(day)),
+                CalendarTimeout,
+                $"The calendar of the date picker shows no day {day} to choose {value}.");
 
             target.Click();
             PortalPageManager.WaitUntil(

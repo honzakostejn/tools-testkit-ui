@@ -19,6 +19,9 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         private static readonly TimeSpan NavigationTimeout = TimeSpan.FromSeconds(15);
         private static readonly TimeSpan PageLoadTimeout = TimeSpan.FromSeconds(60);
 
+        // A page that reloads in the background (after the profile of a customer is completed) shows its navigation late.
+        private static readonly TimeSpan SubAreaShownTimeout = TimeSpan.FromSeconds(30);
+
         // How long the switcher that a fresh sign-in shows is awaited before it is opened with the button of the header.
         private static readonly TimeSpan AppSwitcherTimeout = TimeSpan.FromSeconds(10);
 
@@ -168,7 +171,7 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         internal BrowserCommandResult<bool> IsSubAreaShown(string label, bool shown)
         {
             return Client.Execute(Client.GetNoRetryOptions($"Is Portal Subarea Shown: {label}"), driver => shown
-                ? PortalPageManager.WaitFor(driver, () => FindSiteMapItem(driver, label) != null, NavigationTimeout)
+                ? PortalPageManager.WaitFor(driver, () => FindSiteMapItem(driver, label) != null, SubAreaShownTimeout)
                 : PortalPageManager.BecomesAbsent(driver, () => FindSiteMapItem(driver, label) != null, NavigationTimeout));
         }
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 using OpenQA.Selenium;
 using TALXIS.TestKit.Selectors.DTO.Locators;
 
@@ -23,6 +24,10 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
 
         private const int MaxMonthClicks = 3;
 
+        private const int MaxPickAttempts = 3;
+
+        private static readonly TimeSpan SettleTime = TimeSpan.FromSeconds(2);
+
         private static readonly TimeSpan CalendarTimeout = TimeSpan.FromSeconds(10);
 
         private static readonly TimeSpan PickerChangeTimeout = TimeSpan.FromSeconds(3);
@@ -32,13 +37,44 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         internal static void Pick(IWebDriver driver, IWebElement cell, string value)
         {
             var date = ParseDate(value);
-            var input = cell.FindElement(PortalFormElementsLocators.DateInput);
-            input.Click();
+            for (var attempt = 1; ; attempt++)
+            {
+                var input = cell.FindElement(PortalFormElementsLocators.DateInput);
+                input.Click();
 
-            var calendar = WaitForCalendar(driver, value);
-            ChooseYear(driver, calendar, date.Year);
-            ChooseMonth(driver, calendar, date);
-            ChooseDay(driver, input, calendar, date.Day, value);
+                var calendar = WaitForCalendar(driver, value);
+                ChooseYear(driver, calendar, date.Year);
+                ChooseMonth(driver, calendar, date);
+                ChooseDay(driver, input, calendar, date.Day, value);
+
+                if (StaysFilled(input))
+                    return;
+
+                if (attempt == MaxPickAttempts)
+                    throw new InvalidOperationException($"The date picker took {value} but lost it again {MaxPickAttempts} times.");
+            }
+        }
+
+        // A form that computes other fields from the date can render the field again and empty it a moment after the date was taken.
+        private static bool StaysFilled(IWebElement input)
+        {
+            var until = DateTime.UtcNow + SettleTime;
+            while (DateTime.UtcNow < until)
+            {
+                try
+                {
+                    if (string.IsNullOrEmpty(input.GetAttribute("value")))
+                        return false;
+                }
+                catch (StaleElementReferenceException)
+                {
+                    return false;
+                }
+
+                Thread.Sleep(200);
+            }
+
+            return true;
         }
 
         private static DateTime ParseDate(string value)

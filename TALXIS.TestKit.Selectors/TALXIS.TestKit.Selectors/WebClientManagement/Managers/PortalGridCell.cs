@@ -44,7 +44,7 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             var cell = FindCell();
             if (cell.FindElements(PortalFormElementsLocators.LookupControl).Count > 0)
             {
-                PortalLookupControl.SetValue(driver, cell, value, FindCell, ShowsChosenRecord);
+                PortalLookupControl.SetValue(driver, cell, value, FindCell, ShowsChosenRecord, () => StartEditing(driver, FindCell, 0));
             }
             else if (cell.FindElements(PortalFormElementsLocators.OptionSetInput).Count > 0)
             {

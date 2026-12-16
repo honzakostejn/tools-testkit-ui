@@ -16,10 +16,11 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
     internal static class PortalLookupControl
     {
         private static readonly TimeSpan Timeout = PortalFormManager.RenderTimeout;
+        private static readonly TimeSpan ReopenInterval = TimeSpan.FromSeconds(3);
 
-        internal static void SetValue(IWebDriver driver, IWebElement cell, string value, Func<IWebElement> findCell, Func<IWebElement, bool> hasTakenValue = null)
+        internal static void SetValue(IWebDriver driver, IWebElement cell, string value, Func<IWebElement> findCell, Func<IWebElement, bool> hasTakenValue = null, Action reopen = null)
         {
-            FindEmptyInput(driver, cell, value).SendKeys(value);
+            FindEmptyInput(driver, findCell, value, reopen).SendKeys(value);
 
             // Lookups may display another column than the searched name (e.g. a record number), so prefer a suggestion
             // showing the value and otherwise take the only suggestion. Several suggestions without the value may still
@@ -39,7 +40,7 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
 
         internal static void Search(IWebDriver driver, IWebElement cell, string text)
         {
-            var input = FindEmptyInput(driver, cell, text);
+            var input = FindEmptyInput(driver, () => cell, text);
             input.Click();
             input.SendKeys(text);
         }
@@ -51,12 +52,29 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             WaitForValue(driver, () => cell, null, $"The lookup did not take the record at position {position}.");
         }
 
-        private static IWebElement FindEmptyInput(IWebDriver driver, IWebElement cell, string text)
+        // The cell is looked up again on every poll: a grid renders its rows again while the form around it is still loading,
+        // which leaves the element found earlier detached and the editor closed. The caller's reopen opens the editor again.
+        private static IWebElement FindEmptyInput(IWebDriver driver, Func<IWebElement> findCell, string text, Action reopen = null)
         {
-            foreach (var removeButton in cell.FindElements(PortalFormElementsLocators.LookupRemove))
+            foreach (var removeButton in findCell()?.FindElements(PortalFormElementsLocators.LookupRemove) ?? Enumerable.Empty<IWebElement>())
                 ((IJavaScriptExecutor)driver).ExecuteScript("arguments[0].click();", removeButton);
 
-            return PortalPageManager.WaitUntil(driver, _ => cell.FindElement(PortalFormElementsLocators.LookupInput), Timeout, $"The lookup offered no search for '{text}'.");
+            var lastReopened = DateTime.UtcNow;
+            return PortalPageManager.WaitUntil(
+                driver,
+                _ =>
+                {
+                    var input = findCell()?.FindElements(PortalFormElementsLocators.LookupInput).FirstOrDefault();
+                    if (input == null && reopen != null && DateTime.UtcNow - lastReopened > ReopenInterval)
+                    {
+                        lastReopened = DateTime.UtcNow;
+                        reopen();
+                    }
+
+                    return input;
+                },
+                Timeout,
+                $"The lookup offered no search for '{text}'.");
         }
 
         private static List<IWebElement> FindSuggestions(IWebDriver driver)

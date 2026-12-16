@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Interactions;
 using TALXIS.TestKit.Selectors.Browser;
 using TALXIS.TestKit.Selectors.DTO.Locators;
 
@@ -17,6 +18,10 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
     public class PortalListManager
     {
         private static readonly TimeSpan LoadTimeout = TimeSpan.FromSeconds(60);
+
+        private static readonly TimeSpan OverflowOpenTimeout = TimeSpan.FromSeconds(2);
+
+        private static readonly TimeSpan RowsSettleTime = TimeSpan.FromSeconds(2);
 
         // How long the search is given to start loading, after which it is taken as already done.
         private static readonly TimeSpan SearchStartTimeout = TimeSpan.FromSeconds(3);
@@ -39,10 +44,15 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             {
                 PortalPageManager.WaitUntil(driver, d => FindRow(d, 0), LoadTimeout, "The list did not load its records.");
 
-                if (!PortalPageManager.WaitFor(driver, () => TryEnterSearch(driver, text), LoadTimeout))
+                var viaOverflow = false;
+                if (!PortalPageManager.WaitFor(driver, () => TryEnterSearch(driver, text, out viaOverflow), LoadTimeout))
                     throw new NoSuchElementException("The page shows no search of a list that accepts text.");
 
-                WaitForSearchToFinish(driver);
+                if (viaOverflow)
+                    WaitForListToSettle(driver);
+                else
+                    WaitForSearchToFinish(driver);
+
                 return true;
             });
         }
@@ -80,6 +90,28 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             return driver.FindElements(PortalGridElementsLocators.ListSearchInput).FirstOrDefault(input => input.Displayed);
         }
 
+        // A narrow window collapses the command bar: the search is then not on the page at all, and the "..." button of the bar
+        // lists it in a menu. The buttons of the page are tried in turn, because the ribbon can collapse as well.
+        private static IWebElement FindSearchInOverflow(IWebDriver driver)
+        {
+            IWebElement FindOpenSearch() => driver.FindElements(PortalGridElementsLocators.ListOverflowSearchInput).FirstOrDefault(input => input.Displayed);
+
+            var open = FindOpenSearch();
+            if (open != null)
+                return open;
+
+            foreach (var button in driver.FindElements(PortalGridElementsLocators.ListOverflowButton).Where(candidate => candidate.Displayed))
+            {
+                button.Click();
+                if (PortalPageManager.WaitFor(driver, () => FindOpenSearch() != null, OverflowOpenTimeout))
+                    return FindOpenSearch();
+
+                new Actions(driver).SendKeys(Keys.Escape).Perform();
+            }
+
+            return null;
+        }
+
         private static IWebElement FindRecordLink(IWebDriver driver, int position)
         {
             var nameCell = FindRow(driver, position - 1)?.FindElements(PortalGridElementsLocators.RowCells).FirstOrDefault(IsDataCell);
@@ -92,13 +124,17 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             return !(cell.GetAttribute("col-id") ?? string.Empty).StartsWith("__", StringComparison.Ordinal);
         }
 
-        private static bool TryEnterSearch(IWebDriver driver, string text)
+        private static bool TryEnterSearch(IWebDriver driver, string text, out bool viaOverflow)
         {
+            viaOverflow = false;
             try
             {
-                var input = FindSearch(driver);
+                var onBar = FindSearch(driver);
+                var input = onBar ?? FindSearchInOverflow(driver);
                 if (input == null || !input.Enabled)
                     return false;
+
+                viaOverflow = onBar == null;
 
                 ((IJavaScriptExecutor)driver).ExecuteScript(EnterText, input, text);
                 if (input.GetAttribute("value") != text)
@@ -112,6 +148,37 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
                 // The box was disabled or replaced after it was found.
                 return false;
             }
+        }
+
+        // The field in the menu of a collapsed command bar is not the one on the bar, so it says nothing about the search. The
+        // grid is watched instead: its loading overlay has to go, and its first rows have to stop changing.
+        private static void WaitForListToSettle(IWebDriver driver)
+        {
+            bool IsLoading() => driver.FindElements(PortalGridElementsLocators.GridLoadingOverlay).Any(overlay => overlay.Displayed);
+            string Rows() => string.Join("|", Enumerable.Range(0, 3).Select(index => FindRow(driver, index)?.Text ?? string.Empty));
+
+            PortalPageManager.WaitFor(driver, IsLoading, SearchStartTimeout);
+            if (!PortalPageManager.WaitFor(driver, () => !IsLoading(), LoadTimeout))
+                throw new WebDriverTimeoutException("The list did not finish searching.");
+
+            var last = Rows();
+            var unchangedSince = DateTime.UtcNow;
+            var settled = PortalPageManager.WaitFor(
+                driver,
+                () =>
+                {
+                    var current = Rows();
+                    if (current != last)
+                    {
+                        last = current;
+                        unchangedSince = DateTime.UtcNow;
+                    }
+
+                    return DateTime.UtcNow - unchangedSince >= RowsSettleTime;
+                },
+                LoadTimeout);
+            if (!settled)
+                throw new WebDriverTimeoutException("The rows of the list kept changing after the search.");
         }
 
         private static void WaitForSearchToFinish(IWebDriver driver)

@@ -37,6 +37,7 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             IWebElement FindCell() => FindCellOfRow(root, row, columnKey);
             var description = $"The '{column}' cell of the '{row}' row";
 
+            PortalGridColumns.ScrollTo(root, columnKey);
             PortalPageManager.WaitUntil(driver, _ => FindCell(), EditTimeout, $"{description} is not displayed.");
             MakeEditable(driver, FindCell, description);
 

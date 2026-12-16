@@ -37,6 +37,8 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
     {
         private static readonly TimeSpan LoadTimeout = TimeSpan.FromSeconds(30);
         private static readonly TimeSpan CommandTimeout = TimeSpan.FromSeconds(30);
+        private static readonly TimeSpan OverflowMenuTimeout = TimeSpan.FromSeconds(2);
+        private static readonly TimeSpan OverflowClickTimeout = TimeSpan.FromSeconds(10);
         private const string TargetRowAttribute = "data-testkit-target-row";
 
         public PortalGridManager(WebClient client)
@@ -211,7 +213,8 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         internal static string ResolveColumnKey(IWebElement root, string column)
         {
             var header = root.FindElements(PortalGridElementsLocators.Headers)
-                .FirstOrDefault(h => PortalPageManager.NormalizeText(h.Text) == column);
+                .FirstOrDefault(h => PortalPageManager.NormalizeText(h.Text) == column)
+                ?? PortalGridColumns.ScrollToHeader(root, column);
             return header == null ? column : header.GetAttribute("col-id") ?? header.GetAttribute("data-item-key");
         }
 
@@ -227,6 +230,7 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
         internal static IReadOnlyList<IWebElement> FindRowsByValue(IWebElement subGrid, string column, string value)
         {
             var columnKey = ResolveColumnKey(subGrid, column);
+            PortalGridColumns.ScrollTo(subGrid, columnKey);
 
             var row = subGrid.FindElements(PortalGridElementsLocators.CellsOfColumn(columnKey))
                 .Where(cell => PortalPageManager.NormalizeText(cell.Text) == value)
@@ -470,8 +474,19 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
 
             foreach (var overflow in bar.FindElements(PortalPageElementsLocators.OverflowButton).Where(b => b.Displayed))
             {
-                overflow.Click();
-                var menuItem = driver.FindElements(PortalGridElementsLocators.MenuCommand).FirstOrDefault(c => IsCommand(c, command));
+                // A bar is covered by the progress overlay of the portal while the page saves or loads; the caller looks again.
+                try
+                {
+                    PortalPageManager.ClickWhenUnblocked(driver, () => overflow, OverflowClickTimeout, "The overflow button of the command bar");
+                }
+                catch (WebDriverTimeoutException)
+                {
+                    continue;
+                }
+
+                // The menu renders its items after the click.
+                IWebElement menuItem = null;
+                PortalPageManager.WaitFor(driver, () => (menuItem = FindMenuCommand(driver, command)) != null, OverflowMenuTimeout);
                 if (menuItem != null)
                     return menuItem;
 
@@ -479,6 +494,11 @@ namespace TALXIS.TestKit.Selectors.WebClientManagement
             }
 
             return null;
+        }
+
+        private static IWebElement FindMenuCommand(IWebDriver driver, string command)
+        {
+            return driver.FindElements(PortalGridElementsLocators.MenuCommand).FirstOrDefault(c => c.Displayed && IsCommand(c, command));
         }
 
         private static bool IsCommand(IWebElement element, string command)

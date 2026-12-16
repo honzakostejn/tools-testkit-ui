@@ -109,6 +109,8 @@ namespace TALXIS.TestKit.Selectors
             public static string CommandIcon = "Portal_Grid_CommandIcon";
             public static string CommandsLoading = "Portal_Grid_CommandsLoading";
             public static string ListSearchInput = "Portal_Grid_ListSearchInput";
+            public static string ListOverflowButton = "Portal_Grid_ListOverflowButton";
+            public static string ListOverflowSearchInput = "Portal_Grid_ListOverflowSearchInput";
             public static string ListRows = "Portal_Grid_ListRows";
             public static string RecordLink = "Portal_Grid_RecordLink";
         }
@@ -222,13 +224,16 @@ namespace TALXIS.TestKit.Selectors
             { "Portal_Grid_LegacyView", ".ms-DetailsList" },
             { "Portal_Grid_LegacyViewLoaded", ".ms-DetailsRow, .ms-GroupHeader, .TALXIS-Portal-View-noData" },
             { "Portal_Grid_Command", "[data-command]" },
-            { "Portal_Grid_MenuCommand", ".ms-ContextualMenu [data-command]" },
+            { "Portal_Grid_MenuCommand", ".ms-ContextualMenu [data-command], .ms-ContextualMenu button[role='menuitem'], .ms-Callout button[role='menuitem']" },
             { "Portal_Grid_CommandIcon", "svg[data-src], img[src]" },
             { "Portal_Grid_CommandsLoading", ".ms-Shimmer-container" },
             // The list of a view page: its search is the only text field of the page's command bar, and its rows are the
             // ones of the center columns, numbered from 0 in the order shown (the pinned columns repeat the rows).
             { "Portal_Grid_ListSearchInput", "main.TALXIS__portal__content > section.TALXIS__portal__view-page .TALXIS__command-bar input.ms-TextField-field" },
-            { "Portal_Grid_ListRows", "main.TALXIS__portal__content > section.TALXIS__portal__view-page .ag-center-cols-container .ag-row[row-index='[INDEX]']" },
+            // A narrow window moves the search into the menu of the command bar's "..." button, which is rendered in a callout outside the page.
+            { "Portal_Grid_ListOverflowButton", "main.TALXIS__portal__content > section.TALXIS__portal__view-page button.ms-CommandBar-overflowButton" },
+            { "Portal_Grid_ListOverflowSearchInput", ".ms-Callout input.ms-TextField-field" },
+            { "Portal_Grid_ListRows","main.TALXIS__portal__content > section.TALXIS__portal__view-page .ag-center-cols-container .ag-row[row-index='[INDEX]']" },
             { "Portal_Grid_RecordLink", "a.ms-Link" },
 
             // Login (the Azure AD B2C local-account sign-in page)

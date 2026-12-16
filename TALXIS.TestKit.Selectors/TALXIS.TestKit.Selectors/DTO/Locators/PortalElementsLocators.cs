@@ -115,6 +115,8 @@ namespace TALXIS.TestKit.Selectors.DTO.Locators
         internal static By CommandIcon => By.CssSelector(PortalElements.Css[PortalReference.Grid.CommandIcon]);
         internal static By CommandsLoading => By.CssSelector(PortalElements.Css[PortalReference.Grid.CommandsLoading]);
         internal static By ListSearchInput => By.CssSelector(PortalElements.Css[PortalReference.Grid.ListSearchInput]);
+        internal static By ListOverflowButton => By.CssSelector(PortalElements.Css[PortalReference.Grid.ListOverflowButton]);
+        internal static By ListOverflowSearchInput => By.CssSelector(PortalElements.Css[PortalReference.Grid.ListOverflowSearchInput]);
         internal static By ListRow(int index) => By.CssSelector(PortalElements.Css[PortalReference.Grid.ListRows].Replace("[INDEX]", index.ToString()));
         internal static By RecordLink => By.CssSelector(PortalElements.Css[PortalReference.Grid.RecordLink]);
     }
